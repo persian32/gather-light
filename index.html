@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>빛을 모으다</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 무대: 평소엔 화면 전체, ?auto=1이면 9:16 틀 -->
+  <div id="stage">
+    <!-- 밤하늘·별·선은 전부 이 canvas 한 장에 그린다 -->
+    <canvas id="sky"></canvas>
+
+    <!-- 아래 글자들은 canvas 위에 겹쳐 놓은 HTML (글자는 HTML이 더 선명하고 다루기 쉬움) -->
+    <header>
+      <h1 id="title"></h1>
+      <p id="fromto"></p>
+      <p id="counter"></p>
+    </header>
+
+    <div id="caption">
+      <p class="event"></p>
+      <p class="note"></p>
+    </div>
+
+    <div id="finale">
+      <p class="msg"></p>
+      <p class="from"></p>
+    </div>
+
+    <!-- 2단계: 뒷모습 실루엣·사진 점묘화가 들어올 빈자리 -->
+    <div id="silhouette-slot"></div>
+
+    <!-- 자동 재생 모드에서만 보이는 코드 흐름 -->
+    <div id="codebox"><pre id="code"></pre></div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

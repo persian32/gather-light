@@ -1,0 +1,20 @@
+{
+  "from": "2학년 담임 일동",
+  "to": "2학년 전교생",
+  "title": "빛을 모으다",
+  "items": [
+    { "month": "2월", "event": "반 배정 발표", "mood": "mid", "note": "명단을 세 번 봤다. 바뀌진 않았다" },
+    { "month": "3월", "event": "개학", "mood": "down", "note": "알람이 다시 출근했다" },
+    { "month": "4월", "event": "중간고사", "mood": "down", "note": "생각보다 길었다" },
+    { "month": "5월", "event": "체육대회", "mood": "up", "note": "목이 먼저 은퇴했다" },
+    { "month": "6월", "event": "수학여행", "mood": "up", "note": "잠은 집에 와서 잤다" },
+    { "month": "7월", "event": "기말고사", "mood": "down", "note": "답안지는 생각보다 빨리 걷혔다" },
+    { "month": "8월", "event": "방학 보충", "mood": "mid", "note": "방학이라는 단어만 남았다" },
+    { "month": "9월", "event": "모의고사", "mood": "down", "note": "등급컷이 성적보다 먼저 왔다" },
+    { "month": "10월", "event": "축제", "mood": "up", "note": "부스 이름 정하는 데 일주일" },
+    { "month": "11월", "event": "수능 응원", "mood": "mid", "note": "구경 갔다가 달력을 봤다" },
+    { "month": "12월", "event": "기말 끝", "mood": "up", "note": "드디어. 일단은" },
+    { "month": "2027", "event": "고3", "mood": "mid", "note": "다음 칸" }
+  ],
+  "finalMessage": "열두 개 다 모았다.\n별로 대단한 건 아닌데, 꽤 밝다.\n2027년에 보자."
+}

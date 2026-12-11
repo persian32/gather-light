@@ -1,0 +1,49 @@
+/* 글꼴: 폴더에 있는 Paperlogy를 그대로 불러 씀 (행사명 500, 한 줄 평 300) */
+@font-face { font-family: Paperlogy; font-weight: 300; src: url('font/Paperlogy-1.000/Paperlogy-3Light.ttf'); }
+@font-face { font-family: Paperlogy; font-weight: 500; src: url('font/Paperlogy-1.000/Paperlogy-5Medium.ttf'); }
+
+* { margin: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #000; color: #e6f4f8; font-family: Paperlogy, sans-serif; overflow: hidden; }
+
+/* 무대. container-type을 주면 안쪽 글자 크기를 cqmin(무대의 짧은 변의 1%)으로 잡을 수 있다
+   → 전체 화면이든 9:16 틀이든 글자가 무대 크기에 맞춰 같이 커지고 작아진다 */
+#stage { position: relative; width: 100vw; height: 100dvh; overflow: hidden; container-type: size; }
+
+/* 자동 재생: 화면 가운데에 9:16 틀 고정 */
+body.auto { display: grid; place-items: center; }
+.auto #stage { width: auto; height: min(100dvh, 177.78vw); aspect-ratio: 9 / 16; }
+
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+
+/* 글자 층은 클릭을 통과시킨다(별을 누르는 건 canvas가 받아야 하므로) */
+header, #caption, #finale, #codebox, #silhouette-slot { position: absolute; pointer-events: none; }
+
+header { top: 5%; width: 100%; text-align: center; }
+h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
+#fromto { font-weight: 300; font-size: 2.8cqmin; opacity: 0.45; margin-top: 1cqmin; }
+#counter { font-weight: 300; font-size: 3cqmin; opacity: 0.8; margin-top: 2cqmin; letter-spacing: 0.05em; }
+
+/* 행사명 + 한 줄 평: .show가 붙으면 떠오르고, 떼면 사라진다 (움직임은 CSS transition이 처리) */
+#caption { top: 76%; width: 100%; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
+.auto header { top: 3.5%; }
+.auto #caption { top: 60%; }
+#caption.show { opacity: 1; transform: none; }
+.event { font-weight: 500; font-size: 4.6cqmin; }
+.note { font-weight: 300; font-size: 3.6cqmin; opacity: 0.65; margin-top: 1.2cqmin; }
+.ending #caption { opacity: 0; }
+
+/* 마지막 메시지 */
+#finale { top: 70%; width: 100%; text-align: center; opacity: 0; transition: opacity 2.5s; text-shadow: 0 0 12px #000; }
+.finale #finale { opacity: 1; }
+.auto #finale { top: 60%; }
+.msg { white-space: pre-line; font-weight: 300; font-size: 4cqmin; line-height: 1.8; }
+.from { font-weight: 300; font-size: 3cqmin; opacity: 0.5; margin-top: 3cqmin; }
+
+/* 코드 흐름: 아래 25%, 위쪽은 서서히 투명해지게(mask), 엔딩에서 사라짐 */
+#codebox { display: none; left: 0; right: 0; bottom: 0; height: 25%; overflow: hidden; opacity: 0.3; transition: opacity 2s;
+  -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+.auto #codebox { display: block; }
+.ending #codebox { opacity: 0; }
+#code { font: 2.1cqmin/1.5 ui-monospace, Menlo, monospace; color: #9fd8e6; padding: 0 5%; white-space: pre; animation: scroll linear infinite; }
+/* 코드를 두 번 이어 붙였으니 절반(-50%)만큼 올라가면 처음과 같은 모양 → 끊김 없이 반복 */
+@keyframes scroll { to { transform: translateY(-50%); } }
