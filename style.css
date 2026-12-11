@@ -44,8 +44,12 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 #codebox { display: none; left: 0; right: 0; bottom: 0; height: 25%; overflow: hidden; opacity: 0.3; transition: opacity 2s;
   -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
 .auto #codebox { display: block; }
-/* 엔딩 3.4초에 코드 영역이 사라지는 순간, main.js가 같은 자리에서 코드 글자를 띄워 은하수로 날려 보낸다 */
-.ending #codebox { opacity: 0; transition-delay: 3.4s; transition-duration: .8s; }
+/* 엔딩 6.2초에 코드 영역이 사라지는 순간, main.js가 같은 자리에서 코드 글자를 띄워 은하수로 날려 보낸다 */
+.ending #codebox { opacity: 0; transition-delay: 6.2s; transition-duration: .8s; }
 #code { font: 2.1cqmin/1.5 ui-monospace, Menlo, monospace; color: #9fd8e6; padding: 0 5%; white-space: pre; animation: scroll linear infinite; }
 /* 코드를 두 번 이어 붙였으니 절반(-50%)만큼 올라가면 처음과 같은 모양 → 끊김 없이 반복 */
 @keyframes scroll { to { transform: translateY(-50%); } }
+
+/* 2가 3이 되는 순간: 위쪽 문구가 잠깐 밝아졌다가 남음 */
+#fromto { transition: opacity 1.5s; }
+.third #fromto { opacity: 0.9; }

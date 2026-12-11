@@ -3,16 +3,25 @@
 // 비유: canvas는 매 순간 지우고 다시 그리는 칠판. "지금 상태"(어떤 별이 켜졌나 등)만 변수에 기억해 두고,
 //       draw()가 그 상태를 보고 칠판을 통째로 다시 그린다.
 //
-// 엔딩 시간표 (e = 엔딩 시작 후 지난 초)
-//   0~3초   빛이 선을 따라 흐르고, 지나가는 별마다 차례로 번쩍
-//   3~4초   2027 별 폭발 + 화면 번쩍 + 빛의 고리가 화면 끝까지 퍼짐
-//   3~10초  고리가 지나간 자리에서 빛 알갱이가 나타나 소용돌이치며 은하수로 모임 (자동 재생: 코드 글자도 합류)
-//   9초~    마지막 메시지 타이핑, 은하수 천천히 회전, 가끔 별똥별
+// 엔딩 시간표 (e = 엔딩 시작 후 지난 초) — 메시지: "2가 3이 된다"
+//   0~1.5초    별들이 미끄러져 숫자 '2' 모양으로 모임 (달 라벨은 사라짐)
+//   1.8~4.8초  빛이 펜으로 쓰듯 '2'를 따라 흐르고, 지나가는 별마다 번쩍 → 1초 멈춤
+//   5.8초      2027 별 폭발 + 화면 번쩍 + 빛의 고리. 동시에 '2'가 '3'으로 변신, 위쪽 '2학년'도 '3학년'으로
+//   5.8~12초   고리가 지나간 자리에서 빛 알갱이가 소용돌이치며 은하수로 (자동 재생: 코드 글자도 합류),
+//              선생님 이름 파편이 날아와 은하수 안에서 이름으로 맞춰짐
+//   12초~      마지막 메시지 타이핑, 은하수 천천히 회전, 가끔 별똥별
 
 const AUTO = new URLSearchParams(location.search).get('auto') === '1'; // 주소 끝에 ?auto=1이 있으면 자동 재생
 const MOOD = { up: -1, mid: 0, down: 1 }; // canvas는 y가 아래로 갈수록 커지므로 '위(up)'가 -1
 const LINE = '#8fe3ff';                   // 선 색 (참고 영상의 하늘색 발광선)
-const FLOW = 3;                           // 엔딩 ①: 빛이 선 전체를 흐르는 시간(초)
+const TO_2 = 1.5;     // 그래프 → '2'로 모이는 데 걸리는 시간(초)
+const FLOW_AT = 1.8;  // 빛이 흐르기 시작하는 시각
+const FLOW = 3;       // 빛이 '2' 전체를 흐르는 시간
+const BOOM = 5.8;     // 2027 폭발 = '3'으로 변신하는 시각 (흐름이 끝나고 1초 멈춘 뒤)
+
+// 숫자 모양: 별 12개가 놓일 자리 (0~1 상자 안 좌표, y는 아래로). 손으로 쓰는 획 순서대로 → 2월이 첫 획
+const DIGIT_2 = [[.05,.25],[.2,.06],[.5,0],[.8,.06],[.95,.25],[.85,.45],[.62,.62],[.38,.8],[.1,1],[.4,1],[.7,1],[1,1]];
+const DIGIT_3 = [[.05,.12],[.35,0],[.75,.04],[.92,.22],[.7,.42],[.4,.48],[.72,.54],[.98,.72],[.85,.93],[.5,1],[.2,.96],[.02,.85]];
 
 const canvas = document.getElementById('sky');
 const ctx = canvas.getContext('2d');
@@ -23,9 +32,11 @@ let segStart = [];   // 선 조각 k(별 k와 k+1 사이)가 그려지기 시작
 let dots = [];       // 배경 점. 위치를 0~1 비율로 저장 → 창 크기가 바뀌어도 W, H만 곱하면 됨
 let galaxy = [];     // 엔딩에서 은하수를 이룰 빛 알갱이 (자동 재생이면 코드 글자도 포함)
 let sparks = [];     // 별을 켤 때마다 흩어져 남는 빛 가루
+let names = [];      // 선생님 이름의 낱글자 파편: 날아와서 은하수 안에서 이름으로 맞춰짐
 let meteor = null;   // 지금 지나가는 별똥별 (없으면 null)
 let W = 0, H = 0;    // 무대 크기(CSS 픽셀)
 let endingAt = null; // 엔딩이 시작되는 시각
+let morph2 = 0;      // '2' 모양으로 모인 정도(0~1). 달 라벨을 흐리게 할 때 씀
 let captionTimer;
 
 // ---------- 시작 ----------
@@ -42,6 +53,7 @@ async function start() {
   stars = config.items.map(() => ({ x: 0, y: 0, lit: false, litAt: 0 }));
   segStart = new Array(stars.length - 1).fill(null);
   makeDots();
+  makeNames();
   resize();
   updateCounter();
 
@@ -136,7 +148,7 @@ async function loadCode() {
       ...galaxySpot(),
       sx: 0.05 + Math.random() * 0.9, sy: 0.77 + Math.random() * 0.2,
       ch: chars[Math.floor(Math.random() * chars.length)],
-      appear: 3.4 + Math.random() * 0.8, // 코드 영역이 사라지는 순간(CSS)과 맞춰 나타남
+      appear: BOOM + 0.4 + Math.random() * 0.8, // 코드 영역이 사라지는 순간(CSS의 6.2초)과 맞춰 나타남
     });
   }
 }
@@ -169,16 +181,36 @@ function layout() {
       const row = Math.floor(i / cols);
       let col = i % cols;
       if (row % 2 === 1) col = cols - 1 - col;
-      s.x = left + (right - left) * col / (cols - 1);
-      s.y = top + rowH * (row + 0.5) + MOOD[config.items[i].mood] * rowH * 0.25; // 기분은 줄 안에서 위아래로
+      s.bx = left + (right - left) * col / (cols - 1);
+      s.by = top + rowH * (row + 0.5) + MOOD[config.items[i].mood] * rowH * 0.25; // 기분은 줄 안에서 위아래로
     });
   } else {
     // 가로 화면: 한 줄. x = 달 순서, y = 기분
     const left = W * 0.08, right = W * 0.92, mid = (top + bottom) / 2;
     stars.forEach((s, i) => {
-      s.x = left + (right - left) * i / (n - 1);
-      s.y = mid + MOOD[config.items[i].mood] * (bottom - top) * 0.35;
+      s.bx = left + (right - left) * i / (n - 1);
+      s.by = mid + MOOD[config.items[i].mood] * (bottom - top) * 0.35;
     });
+  }
+
+  // 엔딩용 숫자 상자: 별 영역 가운데, 세로:가로 = 1:0.62 (손글씨 숫자 비율)
+  const h = Math.min(H * (AUTO || W >= H ? 0.36 : 0.42), W * 0.8 / 0.62), w = h * 0.62;
+  const x0 = W / 2 - w / 2, y0 = (top + bottom) / 2 - h / 2;
+  stars.forEach((s, i) => {
+    s.x2 = x0 + DIGIT_2[i][0] * w; s.y2 = y0 + DIGIT_2[i][1] * h;
+    s.x3 = x0 + DIGIT_3[i][0] * w; s.y3 = y0 + DIGIT_3[i][1] * h;
+  });
+  placeStars(endingAt === null ? -1 : (performance.now() - endingAt) / 1000);
+}
+
+// 별의 실제 위치 = 그래프 자리 → '2' 자리 → '3' 자리 사이 어딘가 (엔딩 시각 e에 따라)
+// 선은 별 위치로 곡선을 계산하므로, 별만 옮기면 선은 저절로 따라 휜다
+function placeStars(e) {
+  morph2 = ease(clamp(e / TO_2));
+  const m3 = ease(clamp((e - BOOM) / 2)); // 폭발부터 2초 동안 2 → 3
+  for (const s of stars) {
+    s.x = mix(mix(s.bx, s.x2, morph2), s.x3, m3);
+    s.y = mix(mix(s.by, s.y2, morph2), s.y3, m3);
   }
 }
 
@@ -196,13 +228,39 @@ function makeDots() {
   for (let i = 0; i < 1400; i++) galaxy.push({ sx: Math.random(), sy: Math.random(), ...galaxySpot(), ...twinkle() });
 }
 
+// 선생님 이름을 낱글자로 쪼갠다. 은하수 띠의 양 끝(가운데는 숫자 '3' 자리라 비움)에 이름별 자리를 정해 두고,
+// 각 글자는 화면 아무 데서나 출발해 그 자리 + (몇 번째 글자인지)만큼 옆으로 → 도착하면 이름이 읽힌다
+function makeNames() {
+  const list = config.teachers || []; // 학급 버전처럼 teachers가 없으면 그냥 건너뜀
+  list.forEach((name, k) => {
+    const half = Math.ceil(list.length / 2);
+    const side = k < half ? k : k - half;                              // 각 끝에서 몇 번째인지
+    const along = k < half ? 0.06 + side * 0.05 : 0.94 - side * 0.05;  // 왼쪽 아래 끝 / 오른쪽 위 끝
+    const off = (k % 2 ? 1 : -1) * 0.035;                               // 띠 중심선 위아래로 번갈아
+    [...name].forEach((ch, slot) => names.push({
+      ch, slot, len: name.length,
+      sx: Math.random(), sy: Math.random(),
+      gx: 0.05 + 0.9 * along + off * 0.6, gy: 0.85 - 0.75 * along + off,
+      appear: BOOM + 0.8 + k * 0.25 + Math.random() * 0.4,
+    }));
+  });
+}
+
 // ---------- 그리기 (매 프레임) ----------
 function draw(now) {
   ctx.clearRect(0, 0, W, H);
   // 엔딩 시작 후 지난 초. 시작 전이면 -1
   const e = endingAt !== null && now > endingAt ? (now - endingAt) / 1000 : -1;
-  if (e >= 0) document.body.classList.add('ending'); // CSS: 자막 사라짐, 3.4초 뒤 코드 영역 사라짐
-  if (e >= 9) typeFinale(e - 9);
+  if (e >= 0) {
+    document.body.classList.add('ending'); // CSS: 자막 사라짐, 6.2초 뒤 코드 영역 사라짐
+    placeStars(e);                         // 별을 그래프 → 2 → 3 자리로 옮김
+  }
+  if (e >= BOOM && !document.body.classList.contains('third')) {
+    // '2'가 '3'이 되는 순간 위쪽 문구의 '2학년'도 '3학년'으로 (CSS: 잠깐 밝게)
+    document.getElementById('fromto').textContent = `${config.from} → ${config.to.replace('2학년', '3학년')}`;
+    document.body.classList.add('third');
+  }
+  if (e >= BOOM + 6) typeFinale(e - BOOM - 6);
 
   drawDots(now, e);
   drawGalaxy(now, e);
@@ -212,8 +270,8 @@ function draw(now) {
   drawMeteor(now, e);
 
   // 2027 폭발 순간 화면 전체가 0.8초 동안 하얗게 번쩍
-  if (e > FLOW && e < FLOW + 0.8) {
-    ctx.fillStyle = `rgba(220,245,255,${0.3 * (1 - (e - FLOW) / 0.8)})`;
+  if (e > BOOM && e < BOOM + 0.8) {
+    ctx.fillStyle = `rgba(220,245,255,${0.3 * (1 - (e - BOOM) / 0.8)})`;
     ctx.fillRect(0, 0, W, H);
   }
   requestAnimationFrame(draw); // 다음 프레임에 다시 나를 불러 달라 → 반복
@@ -222,7 +280,7 @@ function draw(now) {
 function drawDots(now, e) {
   const lit = stars.filter(s => s.lit).length;
   const boost = 0.7 + 0.6 * lit / stars.length;       // 모은 별이 많을수록 배경도 밝아짐
-  const fade = 1 - 0.4 * ease(clamp((e - 5) / 4));    // 은하수가 생기면 배경은 살짝 물러남
+  const fade = 1 - 0.4 * ease(clamp((e - BOOM - 2) / 4)); // 은하수가 생기면 배경은 살짝 물러남
   ctx.fillStyle = '#dff4ff';
   for (const d of dots) {
     const tw = 0.5 + 0.5 * Math.sin(now / 1000 * d.speed + d.phase); // 사인파로 밝기가 오르내림 = 반짝임
@@ -251,15 +309,15 @@ function drawSparks(now) {
 }
 
 function drawGalaxy(now, e) {
-  if (e < FLOW) return;
+  if (e < BOOM) return;
   const last = stars[stars.length - 1];
   const cx = W * 0.5, cy = H * 0.475;           // 은하수 중심
   const ringSpeed = Math.hypot(W, H) / 2.5;     // 빛의 고리가 2.5초 만에 화면 끝까지 퍼지는 속도(px/초)
-  const spin = Math.max(0, e - 4) * 0.012;      // 다 모인 뒤 은하수 전체가 아주 천천히 회전
+  const spin = Math.max(0, e - BOOM - 1) * 0.012;      // 다 모인 뒤 은하수 전체가 아주 천천히 회전
 
   // 빛의 고리: 2027 별에서 화면 끝까지 퍼짐
-  const ringR = (e - FLOW) * ringSpeed;
-  const ringA = 0.6 * (1 - clamp((e - FLOW) / 3));
+  const ringR = (e - BOOM) * ringSpeed;
+  const ringA = 0.6 * (1 - clamp((e - BOOM) / 3));
   if (ringA > 0) {
     ctx.strokeStyle = `rgba(200,240,255,${ringA})`;
     ctx.lineWidth = 2;
@@ -269,7 +327,7 @@ function drawGalaxy(now, e) {
   }
 
   // 은하수 뒤쪽의 옅은 빛 띠: 원을 기울이고 납작하게 눌러서 그림
-  const g = ease(clamp((e - 5) / 5));
+  const g = ease(clamp((e - BOOM - 2) / 5));
   if (g > 0) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -289,15 +347,12 @@ function drawGalaxy(now, e) {
   for (const p of galaxy) {
     const sx = p.sx * W, sy = p.sy * H;
     // 언제 나타나나: 코드 글자는 정해진 시각, 나머지는 고리가 자기 자리에 닿는 순간
-    const appear = p.ch ? p.appear : FLOW + Math.hypot(sx - last.x, sy - last.y) / ringSpeed;
+    const appear = p.ch ? p.appear : BOOM + Math.hypot(sx - last.x, sy - last.y) / ringSpeed;
     const t = e - appear;
     if (t < 0) continue;
     const m = ease(clamp(t / 4.5)); // 4.5초에 걸쳐 은하수 자리로 이동 (0=출발, 1=도착)
 
-    const [tx, ty] = rotate(p.gx * W - cx, p.gy * H - cy, spin); // 도착할 자리(회전 반영)
-    // 출발점→도착점 직선 위의 위치를, 은하수 중심 기준으로 돌려서 소용돌이를 만든다.
-    // sin(π·m)은 출발(0)과 도착(1)에서 0, 중간에서 최대 → 가는 도중에만 휘감기듯 돈다
-    const [x, y] = rotate(sx - cx + (tx - sx + cx) * m, sy - cy + (ty - sy + cy) * m, Math.sin(Math.PI * m) * 1.3);
+    const [x, y] = swirl(sx - cx, sy - cy, p.gx * W - cx, p.gy * H - cy, m, spin);
 
     const tw = 0.5 + 0.5 * Math.sin(now / 1000 * (p.speed || 1.5) + (p.phase || 0));
     const fadeIn = clamp(t / 0.4);
@@ -311,7 +366,31 @@ function drawGalaxy(now, e) {
       ctx.fillRect(cx + x, cy + y, p.size, p.size);
     }
   }
+
+  // 선생님 이름 파편
+  const fs = Math.min(W, H) * 0.026;
+  ctx.font = `300 ${fs}px Paperlogy, sans-serif`;
+  ctx.fillStyle = '#f2f8ff';
+  for (const p of names) {
+    const t = e - p.appear;
+    if (t < 0) continue;
+    const m = ease(clamp(t / 4.5));
+    const slotX = (p.slot - (p.len - 1) / 2) * fs * 1.05; // 이름 안에서 몇 번째 글자인지만큼 옆으로
+    const half = p.len * fs * 0.55 + 8; // 이름 폭의 절반 + 여백
+    const [x, y] = swirl(p.sx * W - cx, p.sy * H - cy, p.gx * W - cx, p.gy * H - cy, m, spin); // 이름 가운데 자리로 날아감
+    const nameX = Math.min(W - half, Math.max(half, cx + x));  // 이름이 화면 밖으로 잘리지 않게 안쪽으로
+    ctx.globalAlpha = clamp(t / 0.4) * (0.3 + 0.4 * m);
+    ctx.fillText(p.ch, nameX + slotX * m, cy + y);             // 도착할수록 글자들이 제 순서 자리로 벌어짐
+  }
   ctx.globalAlpha = 1;
+}
+
+// 소용돌이 이동: 출발점→도착점 직선 위의 m 지점을, 은하수 중심 기준으로 돌려서 휘감기게 한다.
+// sin(π·m)은 출발(0)과 도착(1)에서 0, 중간에서 최대 → 가는 도중에만 돌고 도착 자리는 정확히 지킨다.
+// 좌표는 모두 은하수 중심 기준. spin은 다 모인 은하수 전체의 느린 회전
+function swirl(sx, sy, tx, ty, m, spin) {
+  [tx, ty] = rotate(tx, ty, spin);
+  return rotate(mix(sx, tx, m), mix(sy, ty, m), Math.sin(Math.PI * m) * 1.3);
 }
 
 function drawLine(now, e) {
@@ -325,9 +404,9 @@ function drawLine(now, e) {
     strokeCurve(k, 0, ease(clamp((now - st) / 900))); // 0.9초 동안 왼쪽 별→오른쪽 별로 뻗어 나감
   });
 
-  // 엔딩 ①: 빛이 2월부터 2027까지 FLOW초 동안 한 번 흐른다
-  if (e >= 0) {
-    const pos = Math.min(e / FLOW, 1) * segStart.length; // 빛의 머리가 지금 몇 번째 조각 어디쯤인지 (예: 3.5 = 4번째 조각 절반)
+  // 엔딩 ①: 빛이 '2'의 첫 획(2월)부터 끝(2027)까지 펜으로 쓰듯 한 번 흐른다
+  if (e >= FLOW_AT) {
+    const pos = Math.min((e - FLOW_AT) / FLOW, 1) * segStart.length; // 빛의 머리가 지금 몇 번째 조각 어디쯤인지 (예: 3.5 = 4번째 조각 절반)
     ctx.strokeStyle = '#e8fbff';
     ctx.lineWidth = 2.4;
     ctx.shadowBlur = 16;
@@ -354,10 +433,10 @@ function drawStars(now, e) {
     const on = s.lit ? ease(clamp((now - s.litAt) / 600)) : 0; // 0.6초에 걸쳐 0→1로 밝아짐
     const tw = 0.5 + 0.5 * Math.sin(now / 600 + i);             // 안 켜진 별도 숨쉬듯 깜빡 → "누를 수 있다" 신호
     // 엔딩 ①: 흐르는 빛이 이 별에 닿은 뒤 지난 초 → 0.8초 동안 번쩍 + 고리
-    const hit = e - FLOW * i / (n - 1);
+    const hit = e - FLOW_AT - FLOW * i / (n - 1);
     const flash = i < n - 1 && hit > 0 && hit < 0.8 ? 1 - hit / 0.8 : 0;
     // 엔딩 ②: 2027 별이 크게 한 번 폭발 (sin으로 0→1→0)
-    const burst = i === n - 1 && e > FLOW ? Math.sin(Math.PI * clamp((e - FLOW) / 1.2)) : 0;
+    const burst = i === n - 1 && e > BOOM ? Math.sin(Math.PI * clamp((e - BOOM) / 1.2)) : 0;
     const r = 2.2 + on * 1.8 + flash * 2;
 
     if (flash > 0) { // 번쩍일 때 퍼지는 작은 고리
@@ -376,14 +455,14 @@ function drawStars(now, e) {
     ctx.fillStyle = `rgba(240,252,255,${Math.min(1, 0.4 + tw * 0.15 + on * 0.45)})`; // 별 알맹이
     ctx.beginPath(); ctx.arc(s.x, s.y, r + burst * 6, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = `rgba(200,228,240,${0.25 + on * 0.5})`; // 달 라벨
+    ctx.fillStyle = `rgba(200,228,240,${(0.25 + on * 0.5) * (1 - morph2)})`; // 달 라벨 ('2'로 모일 때 사라짐)
     ctx.fillText(config.items[i].month, s.x, s.y + r + fs * 1.6);
   });
 }
 
 // 엔딩 ④: 가끔 지나가는 별똥별
 function drawMeteor(now, e) {
-  if (e < 10) return;
+  if (e < BOOM + 7) return;
   if (!meteor && Math.random() < 0.006) meteor = { x: W * (0.3 + Math.random() * 0.7), y: H * Math.random() * 0.4, born: now };
   if (!meteor) return;
   const t = (now - meteor.born) / 900;
@@ -442,6 +521,7 @@ function strokeCurve(k, from, to) {
 }
 
 // ---------- 작은 계산 도구 ----------
+function mix(a, b, t) { return a + (b - a) * t; }        // a와 b 사이 t(0~1) 지점
 function clamp(v) { return Math.min(1, Math.max(0, v)); } // 0~1 밖으로 못 나가게
 function ease(t) { return t * t * (3 - 2 * t); }          // 처음과 끝을 부드럽게(천천히 출발, 천천히 멈춤)
 function gauss() { return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()); } // 종 모양 분포 난수
