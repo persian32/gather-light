@@ -3,25 +3,29 @@
 // 비유: canvas는 매 순간 지우고 다시 그리는 칠판. "지금 상태"(어떤 별이 켜졌나 등)만 변수에 기억해 두고,
 //       draw()가 그 상태를 보고 칠판을 통째로 다시 그린다.
 //
-// 엔딩 시간표 (e = 엔딩 시작 후 지난 초) — 메시지: "2가 3이 된다"
-//   0~1.5초    별들이 미끄러져 숫자 '2' 모양으로 모임 (달 라벨은 사라짐)
-//   1.8~4.8초  빛이 펜으로 쓰듯 '2'를 따라 흐르고, 지나가는 별마다 번쩍 → 1초 멈춤
-//   5.8초      2027 별 폭발 + 화면 번쩍 + 빛의 고리. 동시에 '2'가 '3'으로 변신, 위쪽 '2학년'도 '3학년'으로
-//   5.8~12초   고리가 지나간 자리에서 빛 알갱이가 소용돌이치며 은하수로 (자동 재생: 코드 글자도 합류),
+// 엔딩 시간표 (e = 엔딩 시작 후 지난 초) — 메시지: "1년의 선이 2027이 된다"
+//   0~1.5초    별들이 '2027' 글씨 자리로 미끄러져 모이고, 1년의 선과 달 라벨은 희미해짐
+//   1.8~5.8초  빛이 펜으로 '2', '0', '2', '7'을 차례로 쓰고, 펜이 지나가는 별마다 번쩍 → 0.6초 멈춤
+//   6.4초      2027 별 폭발 + 화면 번쩍 + 빛의 고리, 위쪽 '2학년'이 '3학년'으로
+//   6.4~13초   고리가 지나간 자리에서 빛 알갱이가 소용돌이치며 은하수로 (자동 재생: 코드 글자도 합류),
 //              선생님 이름 파편이 날아와 은하수 안에서 이름으로 맞춰짐
-//   12초~      마지막 메시지 타이핑, 은하수 천천히 회전, 가끔 별똥별
+//   12.4초~    마지막 메시지 타이핑, 은하수 천천히 회전, 가끔 별똥별
 
 const AUTO = new URLSearchParams(location.search).get('auto') === '1'; // 주소 끝에 ?auto=1이 있으면 자동 재생
 const MOOD = { up: -1, mid: 0, down: 1 }; // canvas는 y가 아래로 갈수록 커지므로 '위(up)'가 -1
 const LINE = '#8fe3ff';                   // 선 색 (참고 영상의 하늘색 발광선)
-const TO_2 = 1.5;     // 그래프 → '2'로 모이는 데 걸리는 시간(초)
-const FLOW_AT = 1.8;  // 빛이 흐르기 시작하는 시각
-const FLOW = 3;       // 빛이 '2' 전체를 흐르는 시간
-const BOOM = 5.8;     // 2027 폭발 = '3'으로 변신하는 시각 (흐름이 끝나고 1초 멈춘 뒤)
+const GATHER = 1.5;   // 그래프 → '2027' 자리로 모이는 데 걸리는 시간(초)
+const FLOW_AT = 1.8;  // 펜(빛)이 쓰기 시작하는 시각
+const FLOW = 4;       // '2027' 네 글자를 다 쓰는 데 걸리는 시간
+const BOOM = 6.4;     // 2027 별 폭발 시각 (다 쓰고 0.6초 멈춘 뒤)
 
-// 숫자 모양: 별 12개가 놓일 자리 (0~1 상자 안 좌표, y는 아래로). 손으로 쓰는 획 순서대로 → 2월이 첫 획
-const DIGIT_2 = [[.05,.25],[.2,.06],[.5,0],[.8,.06],[.95,.25],[.85,.45],[.62,.62],[.38,.8],[.1,1],[.4,1],[.7,1],[1,1]];
-const DIGIT_3 = [[.05,.12],[.35,0],[.75,.04],[.92,.22],[.7,.42],[.4,.48],[.72,.54],[.98,.72],[.85,.93],[.5,1],[.2,.96],[.02,.85]];
+// 글씨 '2027'의 숫자 모양: 숫자 하나 = 높이 1, 폭 0.6 상자. 펜으로 쓰는 순서대로 점을 찍어 두고,
+// 그 점들을 매끈한 곡선으로 이어서 쓴다 (y는 아래로 갈수록 커짐)
+const GLYPHS = {
+  '2': [[.02,.25],[.15,.05],[.33,0],[.5,.06],[.58,.24],[.5,.45],[.3,.68],[.02,1],[.32,1],[.62,1]],
+  '0': [[.3,0],[.08,.15],[0,.5],[.08,.85],[.3,1],[.52,.85],[.6,.5],[.52,.15],[.3,0]],
+  '7': [[0,0],[.3,0],[.6,0],[.42,.35],[.28,.68],[.2,1]],
+};
 
 const canvas = document.getElementById('sky');
 const ctx = canvas.getContext('2d');
@@ -36,7 +40,9 @@ let names = [];      // 선생님 이름의 낱글자 파편: 날아와서 은�
 let meteor = null;   // 지금 지나가는 별똥별 (없으면 null)
 let W = 0, H = 0;    // 무대 크기(CSS 픽셀)
 let endingAt = null; // 엔딩이 시작되는 시각
-let morph2 = 0;      // '2' 모양으로 모인 정도(0~1). 달 라벨을 흐리게 할 때 씀
+let gathered = 0;    // '2027' 자리로 모인 정도(0~1). 1년의 선·달 라벨을 흐리게 할 때 씀
+let writing = [];    // 글씨 '2027'의 획 4개 (숫자 하나 = 획 하나). 각 획: { pts(잘게 나눈 점들), cum(누적 길이), len }
+let writingLen = 0;  // 획 4개 길이의 합
 let captionTimer;
 
 // ---------- 시작 ----------
@@ -148,7 +154,7 @@ async function loadCode() {
       ...galaxySpot(),
       sx: 0.05 + Math.random() * 0.9, sy: 0.77 + Math.random() * 0.2,
       ch: chars[Math.floor(Math.random() * chars.length)],
-      appear: BOOM + 0.4 + Math.random() * 0.8, // 코드 영역이 사라지는 순간(CSS의 6.2초)과 맞춰 나타남
+      appear: BOOM + 0.4 + Math.random() * 0.8, // 코드 영역이 사라지는 순간(CSS의 6.8초)과 맞춰 나타남
     });
   }
 }
@@ -193,24 +199,30 @@ function layout() {
     });
   }
 
-  // 엔딩용 숫자 상자: 별 영역 가운데, 세로:가로 = 1:0.62 (손글씨 숫자 비율)
-  const h = Math.min(H * (AUTO || W >= H ? 0.36 : 0.42), W * 0.8 / 0.62), w = h * 0.62;
-  const x0 = W / 2 - w / 2, y0 = (top + bottom) / 2 - h / 2;
+  // 엔딩용 글씨 '2027': 숫자 4개를 가로로, 별 영역 가운데에. 폭 3.15 = 숫자 4개(0.6씩) + 사이 3번(0.25씩)
+  const digitH = Math.min(H * (W < H ? 0.2 : 0.22), W * 0.84 / 3.15);
+  const x0 = W / 2 - digitH * 3.15 / 2, y0 = (top + bottom) / 2 - digitH / 2;
+  writing = [...'2027'].map((d, k) =>
+    smooth(GLYPHS[d].map(([x, y]) => ({ x: x0 + (k * 0.85 + x) * digitH, y: y0 + y * digitH }))));
+  writingLen = writing.reduce((sum, w) => sum + w.len, 0);
+  // 별 12개 = 숫자마다 3개씩: 획의 처음·가운데·끝 (0은 처음과 끝이 같은 점이라 처음·1/3·2/3)
   stars.forEach((s, i) => {
-    s.x2 = x0 + DIGIT_2[i][0] * w; s.y2 = y0 + DIGIT_2[i][1] * h;
-    s.x3 = x0 + DIGIT_3[i][0] * w; s.y3 = y0 + DIGIT_3[i][1] * h;
+    const k = Math.floor(i / 3), j = i % 3;
+    const at = ('2027'[k] === '0' ? j / 3 : j / 2) * writing[k].len; // 이 획에서 몇 px 지점인지
+    const p = pointAt(writing[k], at);
+    s.x2 = p.x; s.y2 = p.y;
+    // 펜이 이 별에 닿는 때 = 앞 획들 길이 + 이 획 안의 위치 (전체 길이 중 비율). 별이 번쩍일 시각 계산에 씀
+    s.f = (writing.slice(0, k).reduce((sum, w) => sum + w.len, 0) + at) / writingLen;
   });
   placeStars(endingAt === null ? -1 : (performance.now() - endingAt) / 1000);
 }
 
-// 별의 실제 위치 = 그래프 자리 → '2' 자리 → '3' 자리 사이 어딘가 (엔딩 시각 e에 따라)
-// 선은 별 위치로 곡선을 계산하므로, 별만 옮기면 선은 저절로 따라 휜다
+// 별의 실제 위치 = 그래프 자리와 '2027' 글씨 자리 사이 어딘가 (엔딩 시각 e에 따라)
 function placeStars(e) {
-  morph2 = ease(clamp(e / TO_2));
-  const m3 = ease(clamp((e - BOOM) / 2)); // 폭발부터 2초 동안 2 → 3
+  gathered = ease(clamp(e / GATHER));
   for (const s of stars) {
-    s.x = mix(mix(s.bx, s.x2, morph2), s.x3, m3);
-    s.y = mix(mix(s.by, s.y2, morph2), s.y3, m3);
+    s.x = mix(s.bx, s.x2, gathered);
+    s.y = mix(s.by, s.y2, gathered);
   }
 }
 
@@ -235,7 +247,7 @@ function makeNames() {
   list.forEach((name, k) => {
     const half = Math.ceil(list.length / 2);
     const side = k < half ? k : k - half;                              // 각 끝에서 몇 번째인지
-    const along = k < half ? 0.06 + side * 0.05 : 0.94 - side * 0.05;  // 왼쪽 아래 끝 / 오른쪽 위 끝
+    const along = k < half ? 0.03 + side * 0.04 : 0.97 - side * 0.04;  // 왼쪽 아래 끝 / 오른쪽 위 끝
     const off = (k % 2 ? 1 : -1) * 0.035;                               // 띠 중심선 위아래로 번갈아
     [...name].forEach((ch, slot) => names.push({
       ch, slot, len: name.length,
@@ -252,11 +264,11 @@ function draw(now) {
   // 엔딩 시작 후 지난 초. 시작 전이면 -1
   const e = endingAt !== null && now > endingAt ? (now - endingAt) / 1000 : -1;
   if (e >= 0) {
-    document.body.classList.add('ending'); // CSS: 자막 사라짐, 6.2초 뒤 코드 영역 사라짐
-    placeStars(e);                         // 별을 그래프 → 2 → 3 자리로 옮김
+    document.body.classList.add('ending'); // CSS: 자막 사라짐, 6.8초 뒤 코드 영역 사라짐
+    placeStars(e);                         // 별을 그래프 자리 → '2027' 글씨 자리로 옮김
   }
   if (e >= BOOM && !document.body.classList.contains('third')) {
-    // '2'가 '3'이 되는 순간 위쪽 문구의 '2학년'도 '3학년'으로 (CSS: 잠깐 밝게)
+    // 2027 별이 터지는 순간 위쪽 문구의 '2학년'이 '3학년'으로 (CSS: 밝아짐)
     document.getElementById('fromto').textContent = `${config.from} → ${config.to.replace('2학년', '3학년')}`;
     document.body.classList.add('third');
   }
@@ -399,26 +411,31 @@ function drawLine(now, e) {
   ctx.lineWidth = 1.6;
   ctx.shadowColor = LINE;
   ctx.shadowBlur = 8; // shadowBlur로 선 주위에 번지는 빛을 만든다
+  ctx.globalAlpha = 1 - gathered; // 엔딩에서 별들이 '2027'로 모이는 동안 1년의 선은 사라짐
   segStart.forEach((st, k) => {
     if (st === null) return;
     strokeCurve(k, 0, ease(clamp((now - st) / 900))); // 0.9초 동안 왼쪽 별→오른쪽 별로 뻗어 나감
   });
+  ctx.globalAlpha = 1;
 
-  // 엔딩 ①: 빛이 '2'의 첫 획(2월)부터 끝(2027)까지 펜으로 쓰듯 한 번 흐른다
+  // 엔딩 ①: 빛(펜)이 '2027'을 한 글자씩 쓴다. 속도가 일정하도록 '시간'이 아니라 '쓴 길이'로 계산
   if (e >= FLOW_AT) {
-    const pos = Math.min((e - FLOW_AT) / FLOW, 1) * segStart.length; // 빛의 머리가 지금 몇 번째 조각 어디쯤인지 (예: 3.5 = 4번째 조각 절반)
+    let left = Math.min((e - FLOW_AT) / FLOW, 1) * writingLen; // 지금까지 쓴 길이(px)
     ctx.strokeStyle = '#e8fbff';
     ctx.lineWidth = 2.4;
     ctx.shadowBlur = 16;
-    for (let k = 0; k < segStart.length; k++) {
-      const t = clamp(pos - k);
-      if (t > 0) strokeCurve(k, 0, t);
+    let head = null;
+    for (const w of writing) {
+      if (left <= 0) break;
+      const L = Math.min(left, w.len); // 이 획에서 쓸 길이
+      strokePath(w, L);
+      if (L < w.len) head = pointAt(w, L); // 아직 쓰는 중인 획이면 거기가 펜 끝
+      left -= w.len;
     }
-    if (pos < segStart.length) { // 흐르는 빛의 머리
-      const k = Math.floor(pos), p = bezier(curve(k), pos - k);
+    if (head) { // 펜 끝의 밝은 점
       ctx.fillStyle = '#fff';
       ctx.shadowBlur = 25;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(head.x, head.y, 4, 0, Math.PI * 2); ctx.fill();
     }
   }
   ctx.shadowBlur = 0;
@@ -433,7 +450,7 @@ function drawStars(now, e) {
     const on = s.lit ? ease(clamp((now - s.litAt) / 600)) : 0; // 0.6초에 걸쳐 0→1로 밝아짐
     const tw = 0.5 + 0.5 * Math.sin(now / 600 + i);             // 안 켜진 별도 숨쉬듯 깜빡 → "누를 수 있다" 신호
     // 엔딩 ①: 흐르는 빛이 이 별에 닿은 뒤 지난 초 → 0.8초 동안 번쩍 + 고리
-    const hit = e - FLOW_AT - FLOW * i / (n - 1);
+    const hit = e - FLOW_AT - FLOW * s.f;
     const flash = i < n - 1 && hit > 0 && hit < 0.8 ? 1 - hit / 0.8 : 0;
     // 엔딩 ②: 2027 별이 크게 한 번 폭발 (sin으로 0→1→0)
     const burst = i === n - 1 && e > BOOM ? Math.sin(Math.PI * clamp((e - BOOM) / 1.2)) : 0;
@@ -455,7 +472,7 @@ function drawStars(now, e) {
     ctx.fillStyle = `rgba(240,252,255,${Math.min(1, 0.4 + tw * 0.15 + on * 0.45)})`; // 별 알맹이
     ctx.beginPath(); ctx.arc(s.x, s.y, r + burst * 6, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = `rgba(200,228,240,${(0.25 + on * 0.5) * (1 - morph2)})`; // 달 라벨 ('2'로 모일 때 사라짐)
+    ctx.fillStyle = `rgba(200,228,240,${(0.25 + on * 0.5) * (1 - gathered)})`; // 달 라벨 ('2027'로 모일 때 사라짐)
     ctx.fillText(config.items[i].month, s.x, s.y + r + fs * 1.6);
   });
 }
@@ -490,8 +507,11 @@ function typeFinale(t) {
 // ---------- 곡선 도구 ----------
 // 별 k → k+1 곡선의 조절점: 앞뒤 별까지 보고 방향을 정하는 Catmull-Rom 방식.
 // 그냥 직선으로 이으면 별에서 각지게 꺾이는데, 이렇게 하면 별을 지날 때 매끈하게 이어진다.
-function curve(k) {
-  const p0 = stars[Math.max(k - 1, 0)], p1 = stars[k], p2 = stars[k + 1], p3 = stars[Math.min(k + 2, stars.length - 1)];
+function curve(k) { return catmull(stars, k); }
+
+// 점 배열 pts에서 k번째 → k+1번째 점을 잇는 곡선의 조절점 (1년의 선과 '2027' 글씨가 같이 씀)
+function catmull(pts, k) {
+  const p0 = pts[Math.max(k - 1, 0)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(k + 2, pts.length - 1)];
   return [
     p1,
     { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 },
@@ -517,6 +537,39 @@ function strokeCurve(k, from, to) {
     const p = bezier(c, from + (to - from) * j / N);
     if (j === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
   }
+  ctx.stroke();
+}
+
+// 글씨 획 만들기: 점들을 곡선으로 잇고, 곡선을 짧은 직선 조각으로 잘게 나눠 저장한다.
+// 누적 길이(cum)를 같이 저장해 두면 "획 처음부터 120px 지점" 같은 위치를 바로 찾을 수 있다
+function smooth(pts) {
+  const out = [];
+  for (let k = 0; k < pts.length - 1; k++) {
+    const c = catmull(pts, k);
+    for (let j = 0; j < 10; j++) out.push(bezier(c, j / 10));
+  }
+  out.push(pts[pts.length - 1]);
+  const cum = [0];
+  for (let j = 1; j < out.length; j++) cum.push(cum[j - 1] + Math.hypot(out[j].x - out[j - 1].x, out[j].y - out[j - 1].y));
+  return { pts: out, cum, len: cum[cum.length - 1] };
+}
+
+// 획 처음부터 L(px) 지점의 좌표
+function pointAt(w, L) {
+  let j = 1;
+  while (j < w.pts.length - 1 && w.cum[j] < L) j++;
+  const a = w.pts[j - 1], b = w.pts[j];
+  const t = clamp((L - w.cum[j - 1]) / (w.cum[j] - w.cum[j - 1] || 1));
+  return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) };
+}
+
+// 획을 처음부터 L(px)까지만 그린다 → L을 키우면 펜으로 쓰는 것처럼 보임
+function strokePath(w, L) {
+  ctx.beginPath();
+  ctx.moveTo(w.pts[0].x, w.pts[0].y);
+  for (let j = 1; j < w.pts.length && w.cum[j] <= L; j++) ctx.lineTo(w.pts[j].x, w.pts[j].y);
+  const end = pointAt(w, L);
+  ctx.lineTo(end.x, end.y);
   ctx.stroke();
 }
 
