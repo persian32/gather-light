@@ -33,17 +33,19 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 .ending #caption { opacity: 0; }
 
 /* 마지막 메시지 */
-#finale { top: 70%; width: 100%; text-align: center; opacity: 0; transition: opacity 2.5s; text-shadow: 0 0 12px #000; }
+#finale { top: 70%; width: 100%; text-align: center; opacity: 0; transition: opacity 1s; text-shadow: 0 0 12px #000; }
 .finale #finale { opacity: 1; }
 .auto #finale { top: 60%; }
 .msg { white-space: pre-line; font-weight: 300; font-size: 4cqmin; line-height: 1.8; }
-.from { font-weight: 300; font-size: 3cqmin; opacity: 0.5; margin-top: 3cqmin; }
+.from { font-weight: 300; font-size: 3cqmin; opacity: 0; margin-top: 3cqmin; transition: opacity 1.5s; }
+.typed .from { opacity: 0.5; } /* 타이핑이 끝나면 보내는 사람 이름 */
 
-/* 코드 흐름: 아래 25%, 위쪽은 서서히 투명해지게(mask), 엔딩에서 사라짐 */
+/* 코드 흐름: 아래 25%, 위쪽은 서서히 투명해지게(mask) */
 #codebox { display: none; left: 0; right: 0; bottom: 0; height: 25%; overflow: hidden; opacity: 0.3; transition: opacity 2s;
   -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
 .auto #codebox { display: block; }
-.ending #codebox { opacity: 0; }
+/* 엔딩 3.4초에 코드 영역이 사라지는 순간, main.js가 같은 자리에서 코드 글자를 띄워 은하수로 날려 보낸다 */
+.ending #codebox { opacity: 0; transition-delay: 3.4s; transition-duration: .8s; }
 #code { font: 2.1cqmin/1.5 ui-monospace, Menlo, monospace; color: #9fd8e6; padding: 0 5%; white-space: pre; animation: scroll linear infinite; }
 /* 코드를 두 번 이어 붙였으니 절반(-50%)만큼 올라가면 처음과 같은 모양 → 끊김 없이 반복 */
 @keyframes scroll { to { transform: translateY(-50%); } }
