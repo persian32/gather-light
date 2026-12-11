@@ -14,6 +14,7 @@
 const AUTO = new URLSearchParams(location.search).get('auto') === '1'; // 주소 끝에 ?auto=1이 있으면 자동 재생
 const MOOD = { up: -1, mid: 0, down: 1 }; // canvas는 y가 아래로 갈수록 커지므로 '위(up)'가 -1
 const LINE = '#8fe3ff';                   // 선 색 (참고 영상의 하늘색 발광선)
+const STEP = 1800;                        // 자동 재생: 다음 달로 넘어가는 간격(ms). 전광판 영상 길이를 조절하는 손잡이
 const GATHER = 1.5;   // 그래프 → '2027' 자리로 모이는 데 걸리는 시간(초)
 const FLOW_AT = 1.8;  // 펜(빛)이 쓰기 시작하는 시각
 const FLOW = 4;       // '2027' 네 글자를 다 쓰는 데 걸리는 시간
@@ -112,7 +113,7 @@ function showCaption(item) {
   el.querySelector('.note').textContent = item.note;
   el.classList.add('show');
   clearTimeout(captionTimer); // 연달아 누르면 이전 "사라지기 예약"을 취소하고 새로 예약
-  captionTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  captionTimer = setTimeout(() => el.classList.remove('show'), AUTO ? STEP - 500 : 2400); // 자동 재생은 다음 달 전에 사라지게
 }
 
 function updateCounter() {
@@ -137,8 +138,8 @@ function onPointer(e) {
 // ---------- 자동 재생 ----------
 function startAuto() {
   loadCode();
-  // 2월부터 3초 간격으로 차례로 켠다. 직접 켜지 않고 lightStar를 부르므로 클릭과 똑같이 동작
-  stars.forEach((_, i) => setTimeout(() => lightStar(i), 1500 + i * 3000));
+  // 2월부터 STEP 간격으로 차례로 켠다. 직접 켜지 않고 lightStar를 부르므로 클릭과 똑같이 동작
+  stars.forEach((_, i) => setTimeout(() => lightStar(i), 1500 + i * STEP));
 }
 
 async function loadCode() {
