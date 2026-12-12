@@ -9,8 +9,8 @@
   ① 복도 전광판용 9:16 자동 재생(`?auto=1`, 나중에 mp4로 녹화) ② 우리 반 굿바이 편지 ③ 2학년 공개판 웹(QR).
 
 ## 파일
-- `config.json` — 모든 문구(보내는 사람, 받는 사람, 제목, 달별 항목 12개, 마지막 메시지, 담임 이름 `teachers`)
-  - `to`에 '2학년'이 들어 있어야 엔딩에서 '3학년'으로 바뀐다. `teachers`는 없어도 된다(학급 버전).
+- `config.json` — 모든 문구(보내는 사람, 받는 사람, 제목, 달별 항목 12개, 마지막 메시지, 은하수 이름 목록 `names`)
+  - `to`에 '2학년'이 들어 있어야 엔딩에서 '3학년'으로 바뀐다. `names`는 없어도 된다. 지금은 반 이름 2-1반~2-11반(실명 대신).
 - `music.mp3` — 웹 배경음악(아직 없음). 첫 터치에 시작(`startMusic`), ♪ 버튼으로 음소거. `?auto=1`에는 음악 없음(쇼츠는 유튜브 앱에서 음악 입힘)
 - `index.html` / `style.css` / `main.js` — 프레임워크 없이 HTML + canvas
 - `font/` — Paperlogy 글꼴. `Ref/` — 참고 영상(git에 넣지 않음)
@@ -34,7 +34,8 @@
 ## 배포 (공개판)
 - 저장소 이름 예정: `gather-light` (공개, GitHub Pages) → `persian32.github.io/gather-light/`
 - 캐시: `style.css`·`main.js`를 고쳐서 다시 올릴 때 `index.html`의 `?v=` 숫자를 올린다. `config.json`은 no-cache로 읽어서 따로 할 일 없음.
-- 공개판 `config.json`에는 `teachers`를 넣지 않는다(선생님 동의 전까지).
+- 공개판 `names`에 선생님 실명을 넣지 않는다(동의 전까지) → 반 이름으로 대체.
+- 2→3 연출: 2027 별 폭발 후 빛이 위쪽 '2'로 날아가(`FLY`초) '2'가 부서지고 하늘색 '3'(`drawGradeHit`, `#grade.hit`).
 
 ## 실행
 `python3 -m http.server 8000` → http://localhost:8000 (자동 재생: `/?auto=1`)

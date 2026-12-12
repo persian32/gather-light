@@ -6,9 +6,10 @@
 // 엔딩 시간표 (e = 엔딩 시작 후 지난 초) — 메시지: "1년의 선이 2027이 된다"
 //   0~1.5초    별들이 '2027' 글씨 자리로 미끄러져 모이고, 1년의 선과 달 라벨은 희미해짐
 //   1.8~5.8초  빛이 펜으로 '2', '0', '2', '7'을 차례로 쓰고, 펜이 지나가는 별마다 번쩍 → 0.6초 멈춤
-//   6.4초      2027 별 폭발 + 화면 번쩍 + 빛의 고리, 위쪽 '2학년'이 '3학년'으로
+//   6.4초      2027 별 폭발 + 화면 번쩍 + 빛의 고리. 빛 하나가 위쪽 '2학년'의 '2'로 날아감
+//   7.2초      빛이 '2'에 부딪혀 '2'가 가루로 부서지고, 그 자리에 하늘색 '3'이 나타남
 //   6.4~13초   고리가 지나간 자리에서 빛 알갱이가 소용돌이치며 은하수로 (자동 재생: 코드 글자도 합류),
-//              선생님 이름 파편이 날아와 은하수 안에서 이름으로 맞춰짐
+//              이름 파편(지금은 반 이름 2-1반~2-11반)이 날아와 은하수 안에서 맞춰짐
 //   12.4초~    마지막 메시지 타이핑, 은하수 천천히 회전, 가끔 별똥별
 
 const AUTO = new URLSearchParams(location.search).get('auto') === '1'; // 주소 끝에 ?auto=1이 있으면 자동 재생
@@ -19,6 +20,7 @@ const GATHER = 1.5;   // 그래프 → '2027' 자리로 모이는 데 걸리는 
 const FLOW_AT = 1.8;  // 펜(빛)이 쓰기 시작하는 시각
 const FLOW = 4;       // '2027' 네 글자를 다 쓰는 데 걸리는 시간
 const BOOM = 6.4;     // 2027 별 폭발 시각 (다 쓰고 0.6초 멈춘 뒤)
+const FLY = 0.8;      // 폭발한 2027 별에서 위쪽 '2'까지 빛이 날아가는 시간(초)
 
 // 글씨 '2027'의 숫자 모양: 숫자 하나 = 높이 1, 폭 0.6 상자. 펜으로 쓰는 순서대로 점을 찍어 두고,
 // 그 점들을 매끈한 곡선으로 이어서 쓴다 (y는 아래로 갈수록 커짐)
@@ -37,7 +39,9 @@ let segStart = [];   // 선 조각 k(별 k와 k+1 사이)가 그려지기 시작
 let dots = [];       // 배경 점. 위치를 0~1 비율로 저장 → 창 크기가 바뀌어도 W, H만 곱하면 됨
 let galaxy = [];     // 엔딩에서 은하수를 이룰 빛 알갱이 (자동 재생이면 코드 글자도 포함)
 let sparks = [];     // 별을 켤 때마다 흩어져 남는 빛 가루
-let names = [];      // 선생님 이름의 낱글자 파편: 날아와서 은하수 안에서 이름으로 맞춰짐
+let names = [];      // 이름(반 이름)의 낱글자 파편: 날아와서 은하수 안에서 이름으로 맞춰짐
+let shards = [];     // '2'가 부서질 때 흩어지는 가루
+let gradeHit = false; // 날아간 빛이 '2'에 닿아 '3'으로 바뀌었나
 let meteor = null;   // 지금 지나가는 별똥별 (없으면 null)
 let W = 0, H = 0;    // 무대 크기(CSS 픽셀)
 let endingAt = null; // 엔딩이 시작되는 시각
@@ -57,7 +61,7 @@ async function start() {
   document.body.classList.toggle('auto', AUTO); // CSS가 .auto를 보고 9:16 틀·코드 영역을 켠다
   document.getElementById('title').textContent = config.title;
   // 위쪽에는 받는 사람만. 보내는 사람은 엔딩 서명(#finale .from)에서만 보여 준다
-  document.getElementById('fromto').textContent = config.to;
+  showTo();
   document.querySelector('#finale .from').textContent = config.from;
 
   stars = config.items.map(() => ({ x: 0, y: 0, lit: false, litAt: 0 }));
@@ -283,19 +287,84 @@ function makeDots() {
 // 선생님 이름을 낱글자로 쪼갠다. 은하수 띠의 양 끝(가운데는 숫자 '3' 자리라 비움)에 이름별 자리를 정해 두고,
 // 각 글자는 화면 아무 데서나 출발해 그 자리 + (몇 번째 글자인지)만큼 옆으로 → 도착하면 이름이 읽힌다
 function makeNames() {
-  const list = config.teachers || []; // 학급 버전처럼 teachers가 없으면 그냥 건너뜀
+  const list = config.names || []; // names가 없으면 그냥 건너뜀
   list.forEach((name, k) => {
     const half = Math.ceil(list.length / 2);
     const side = k < half ? k : k - half;                              // 각 끝에서 몇 번째인지
-    const along = k < half ? 0.03 + side * 0.04 : 0.97 - side * 0.04;  // 왼쪽 아래 끝 / 오른쪽 위 끝
-    const off = (k % 2 ? 1 : -1) * 0.035;                               // 띠 중심선 위아래로 번갈아
+    const along = k < half ? 0.03 + side * 0.045 : 0.97 - side * 0.045; // 왼쪽 아래 끝 / 오른쪽 위 끝
+    // 지그재그는 좌우로만 준다. 위아래로 주면 세로 화면에서 이름이 화면 끝에 몰릴 때 서로 겹치기 때문
+    // (along이 이름마다 다르니 높이 gy는 이름마다 한 줄씩 따로 생긴다)
+    const off = (k % 2 ? 1 : -1) * 0.03;
     [...name].forEach((ch, slot) => names.push({
-      ch, slot, len: name.length,
+      ch, slot, name,
       sx: Math.random(), sy: Math.random(),
-      gx: 0.05 + 0.9 * along + off * 0.6, gy: 0.85 - 0.75 * along + off,
+      gx: 0.05 + 0.9 * along + off, gy: 0.85 - 0.75 * along,
       appear: BOOM + 0.8 + k * 0.25 + Math.random() * 0.4,
     }));
   });
+}
+
+// ---------- 2 → 3 ----------
+// 위쪽 문구 '대구남산고 2학년들'에서 숫자 '2'만 <span id="grade">로 따로 감싼다.
+// 왜? 글자 하나만 색을 바꾸고 튀어나오게 하려면 그 글자가 따로 떨어진 상자여야 하고,
+// 빛이 날아갈 목표 좌표도 그 상자 위치(getBoundingClientRect)로 알 수 있기 때문
+function showTo() {
+  const el = document.getElementById('fromto');
+  const at = config.to.indexOf('2학년');
+  if (at < 0) { el.textContent = config.to; return; } // '2학년'이 없는 문구면(학급 판 등) 연출 없이 그대로
+  const grade = document.createElement('span');
+  grade.id = 'grade';
+  grade.textContent = '2';
+  el.replaceChildren(config.to.slice(0, at), grade, config.to.slice(at + 1)); // 글자를 HTML로 넣지 않고 조각으로 → 문구에 < > 가 있어도 안전
+}
+
+// t = 2027 별 폭발 후 지난 초
+function drawGradeHit(t) {
+  const grade = document.getElementById('grade');
+  if (!grade) return;
+  // 목표: '2' 글자의 가운데. 글자는 HTML, 그림은 canvas라서 두 좌표계를 맞추려고 canvas 위치를 빼 준다
+  const g = grade.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+  const tx = g.left + g.width / 2 - c.left, ty = g.top + g.height / 2 - c.top;
+  const from = stars[stars.length - 1]; // 출발: 방금 터진 2027 별
+
+  if (t < FLY) {
+    // 날아가는 빛: 직선이 아니라 옆으로 살짝 휘게(sin) → '던져진' 느낌. 꼬리는 지나온 자리에 점 몇 개를 흐리게
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = LINE;
+    ctx.shadowBlur = 14;
+    for (let k = 0; k < 8; k++) {
+      const m = ease(clamp(t / FLY - k * 0.025));
+      const x = mix(from.x, tx, m) + Math.sin(Math.PI * m) * W * 0.08;
+      const y = mix(from.y, ty, m);
+      ctx.globalAlpha = 1 - k / 8;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2 - k * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    return;
+  }
+
+  if (!gradeHit) {
+    // 부딪힌 순간 딱 한 번: '2'를 '3'으로 바꾸고(CSS .hit: 하늘색·튀어나옴), 그 자리에 가루를 뿌린다
+    gradeHit = true;
+    grade.textContent = '3';
+    grade.classList.add('hit');
+    document.body.classList.add('third'); // CSS: 위쪽 문구가 밝아지고 조금 커짐
+    for (let k = 0; k < 40; k++) {
+      const a = Math.random() * Math.PI * 2, v = 20 + Math.random() * 70; // 사방으로, 속도는 제각각
+      shards.push({ x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: Math.random() < 0.6 ? 1.4 : 2.4 });
+    }
+  }
+
+  // 부서진 '2'의 가루: 1.4초 동안 퍼지며 사라짐 (위치 = 시작점 + 속도 × 시간)
+  const age = t - FLY;
+  if (age > 1.4) return;
+  ctx.fillStyle = '#e6f8ff';
+  ctx.globalAlpha = 1 - age / 1.4;
+  for (const p of shards) ctx.fillRect(p.x + p.vx * age, p.y + p.vy * age, p.size, p.size);
+  ctx.globalAlpha = 1;
 }
 
 // ---------- 그리기 (매 프레임) ----------
@@ -307,11 +376,6 @@ function draw(now) {
     document.body.classList.add('ending'); // CSS: 자막 사라짐, 6.8초 뒤 코드 영역 사라짐
     placeStars(e);                         // 별을 그래프 자리 → '2027' 글씨 자리로 옮김
   }
-  if (e >= BOOM && !document.body.classList.contains('third')) {
-    // 2027 별이 터지는 순간 위쪽 문구의 '2학년'이 '3학년'으로 (CSS: 밝아짐)
-    document.getElementById('fromto').textContent = config.to.replace('2학년', '3학년');
-    document.body.classList.add('third');
-  }
   if (e >= BOOM + 6) typeFinale(e - BOOM - 6);
 
   drawDots(now, e);
@@ -320,6 +384,7 @@ function draw(now) {
   drawLine(now, e);
   drawStars(now, e);
   drawMeteor(now, e);
+  if (e >= BOOM) drawGradeHit(e - BOOM); // 2→3: 맨 마지막에 그려서 다른 그림 위에 보이게
 
   // 2027 폭발 순간 화면 전체가 0.8초 동안 하얗게 번쩍
   if (e > BOOM && e < BOOM + 0.8) {
@@ -419,7 +484,7 @@ function drawGalaxy(now, e) {
     }
   }
 
-  // 선생님 이름 파편
+  // 이름(반 이름) 파편
   const fs = Math.min(W, H) * 0.026;
   ctx.font = `300 ${fs}px Paperlogy, sans-serif`;
   ctx.fillStyle = '#f2f8ff';
@@ -427,8 +492,11 @@ function drawGalaxy(now, e) {
     const t = e - p.appear;
     if (t < 0) continue;
     const m = ease(clamp(t / 4.5));
-    const slotX = (p.slot - (p.len - 1) / 2) * fs * 1.05; // 이름 안에서 몇 번째 글자인지만큼 옆으로
-    const half = p.len * fs * 0.55 + 8; // 이름 폭의 절반 + 여백
+    // 이름 안에서 이 글자가 놓일 자리: 앞 글자들의 실제 폭(measureText)만큼 옆으로.
+    // 글자 수 × 고정 폭으로 계산하면 '2', '-'처럼 좁은 글자 사이가 '2 - 1 반'처럼 벌어진다
+    const full = ctx.measureText(p.name).width;
+    const slotX = ctx.measureText(p.name.slice(0, p.slot)).width + ctx.measureText(p.ch).width / 2 - full / 2;
+    const half = full / 2 + 8; // 이름 폭의 절반 + 여백
     const [x, y] = swirl(p.sx * W - cx, p.sy * H - cy, p.gx * W - cx, p.gy * H - cy, m, spin); // 이름 가운데 자리로 날아감
     const nameX = Math.min(W - half, Math.max(half, cx + x));  // 이름이 화면 밖으로 잘리지 않게 안쪽으로
     ctx.globalAlpha = clamp(t / 0.4) * (0.3 + 0.4 * m);

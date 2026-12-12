@@ -51,8 +51,12 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 @keyframes scroll { to { transform: translateY(-50%); } }
 
 /* 2가 3이 되는 순간: 위쪽 문구가 잠깐 밝아졌다가 남음 */
-#fromto { transition: opacity 1.5s; }
-.third #fromto { opacity: 0.9; }
+#fromto { transition: opacity 1.5s, font-size 1s; }
+.third #fromto { opacity: 0.95; font-size: 3.4cqmin; } /* 3학년이 되면 문구가 밝아지고 조금 커짐 */
+/* 숫자 '3': 하늘색(1년의 선 색)으로 빛나며 크게 튀어나왔다가 제자리로. inline-block이어야 글자 하나만 크기를 바꿀 수 있다 */
+#grade { display: inline-block; }
+#grade.hit { color: #8fe3ff; font-weight: 500; text-shadow: 0 0 6px #8fe3ff, 0 0 16px #8fe3ff; animation: pop 0.8s ease-out; }
+@keyframes pop { 0% { transform: scale(2.6); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1); } }
 
 /* 음소거 버튼: 오른쪽 위 구석에 작게. 다른 글자들은 터치를 통과시키지만(pointer-events: none) 이건 눌려야 하므로 따로 둔다 */
 #sound { position: absolute; top: 3%; right: 4%; background: none; border: 0; color: #e6f4f8; font-size: 5cqmin; opacity: 0.6; cursor: pointer; padding: 1.5cqmin; }
