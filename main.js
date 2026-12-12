@@ -96,7 +96,11 @@ function lightStar(i) {
   updateCounter();
 
   // 12개 다 모이면, 마지막 조각과 자막이 끝난 뒤(2.6초 후) 엔딩 시작
-  if (stars.every(st => st.lit)) endingAt = s.litAt + 2600;
+  if (stars.every(st => st.lit)) {
+    endingAt = s.litAt + 2600;
+    // 자막은 이제 저절로 안 사라지므로, 마지막 별 자막만은 엔딩 직전(2.4초 뒤)에 지운다 → 엔딩 화면을 가리지 않게
+    captionTimer = setTimeout(() => document.getElementById('caption').classList.remove('show'), 2400);
+  }
 }
 window.lightStar = lightStar; // 바깥(콘솔, 나중의 Firebase 코드)에서도 부를 수 있게 공개
 
@@ -121,7 +125,17 @@ function showCaption(item) {
   el.querySelector('.note').textContent = item.note;
   el.classList.add('show');
   clearTimeout(captionTimer); // 연달아 누르면 이전 "사라지기 예약"을 취소하고 새로 예약
-  captionTimer = setTimeout(() => el.classList.remove('show'), AUTO ? STEP - 500 : 2400); // 자동 재생은 다음 달 전에 사라지게
+  // 자동 재생은 다음 달 전에 저절로 사라지게. 손으로 누를 때는 그대로 두고, 같은 별을 다시 누르거나 다른 별을 누르면 바뀐다
+  if (AUTO) captionTimer = setTimeout(() => el.classList.remove('show'), STEP - 500);
+}
+
+// 켜진 별을 다시 눌렀을 때: 그 별의 자막이 떠 있으면 지우고, 아니면(다른 달 자막이 떠 있거나 비어 있으면) 그 별 자막을 띄운다
+function toggleCaption(i) {
+  const el = document.getElementById('caption');
+  const item = config.items[i];
+  const showingThis = el.classList.contains('show') && el.querySelector('.event').textContent === `${item.month} · ${item.event}`;
+  if (showingThis) el.classList.remove('show');
+  else showCaption(item);
 }
 
 function updateCounter() {
@@ -141,7 +155,10 @@ function onPointer(e) {
     const d = Math.hypot(s.x - x, s.y - y);
     if (d < bestDist) { best = i; bestDist = d; }
   });
-  if (best >= 0) lightStar(best);
+  if (best < 0) return;
+  // 이미 켜진 별을 다시 누르면: lightStar는 '켜기' 전용이라(두 번 켜도 무시) 여기서 자막 보이기/숨기기만 바꾼다
+  if (stars[best].lit) { if (endingAt === null) toggleCaption(best); } // 엔딩이 시작되면 자막을 다시 띄우지 않는다
+  else lightStar(best);
 }
 
 // ---------- 음악 ----------
