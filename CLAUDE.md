@@ -11,7 +11,7 @@
 ## 파일
 - `config.json` — 모든 문구(보내는 사람, 받는 사람, 제목, 달별 항목 12개, 마지막 메시지, 은하수 이름 목록 `names`)
   - `to`에 '2학년'이 들어 있어야 엔딩에서 '3학년'으로 바뀐다. `names`는 없어도 된다. 지금은 반 이름 1반~11반(실명 대신, 엔딩의 '3학년들'과 어긋나지 않게 학년 숫자 없음).
-- 웹 음악: `config.youtube`(지금 'First Step' 인터스텔라 OST, WaterTower Music 공식 영상 `HV1CMDhemt0`)가 있으면 ♪ 버튼이 오른쪽 아래 유튜브 플레이어(160px)를 여닫음(`setupYoutube`). 닫으면 iframe을 지워 소리도 멈춤. 없으면 `config.music` mp3를 첫 터치에 재생(`startMusic`). `?auto=1`에는 음악 없음(전광판 무음, 쇼츠는 유튜브 앱에서 음악 입힘)
+- 웹 음악: `config.youtube`(지금 'First Step' 인터스텔라 OST, WaterTower Music 공식 영상 `HV1CMDhemt0`)가 있으면 ♪ 버튼이 오른쪽 아래 유튜브 플레이어(160px)를 여닫음(`setupYoutube`). 곡이 끝나면 반복(loop=1 + playlist=같은 ID). 닫으면 iframe을 지워 소리도 멈춤. 없으면 `config.music` mp3를 첫 터치에 재생(`startMusic`). `?auto=1`에는 음악 없음(전광판 무음, 쇼츠는 유튜브 앱에서 음악 입힘)
   - Prankstar(Topic 영상)는 앨범 표지가 학생용으로 부적절해서 웹에서 제외 → 쇼츠 전용.
   - 시판 곡 mp3는 공개 저장소에 올리지 않는다. AI 생성 후보는 `Ref/웹음악_A·B.mp3`(git 제외, 미채택)
 - `index.html` / `style.css` / `main.js` — 프레임워크 없이 HTML + canvas

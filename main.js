@@ -176,8 +176,10 @@ function setupYoutube() {
     // 열 때 iframe을 새로 넣고, 닫을 때 통째로 지운다 → 페이지를 열기만 한 학생은 유튜브에 접속하지 않고, 닫으면 음악도 멈춤
     // youtube-nocookie.com = 유튜브 공식 '개인정보 보호 모드' 주소 (재생 전에는 쿠키를 남기지 않음)
     // autoplay=1: ♪를 누른 것 자체가 '사람의 터치'라서 PC에서는 바로 재생된다. 폰에서는 플레이어의 ▶를 한 번 더 눌러야 할 수 있음
+    // loop=1: 곡이 끝나면 처음부터 다시. 유튜브는 loop만 주면 무시하고, playlist에 같은 영상 ID를 함께 줘야 반복한다
+    const id = encodeURIComponent(config.youtube);
     box.innerHTML = open
-      ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(config.youtube)}?autoplay=1&playsinline=1"
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&loop=1&playlist=${id}"
            title="배경음악" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
       : '';
   });
