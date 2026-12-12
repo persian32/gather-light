@@ -59,16 +59,24 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 @keyframes pop { 0% { transform: scale(2.6); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1); } }
 
 /* 음소거 버튼: 오른쪽 위 구석에 작게. 다른 글자들은 터치를 통과시키지만(pointer-events: none) 이건 눌려야 하므로 따로 둔다 */
-#sound { position: absolute; top: 3%; right: 4%; background: none; border: 0; color: #e6f4f8; font-size: 5cqmin; opacity: 0.6; cursor: pointer; padding: 1.5cqmin; }
+/* 음악 버튼: 하단 가운데 알약 모양. 기호(♪)만 있으면 누르는 건지 모르니 글자를 함께 쓰고, 천천히 숨 쉬듯 깜빡여 눈에 띄게 */
+#sound { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.06);
+  border: 1px solid rgba(230,244,248,.35); border-radius: 999px; color: #e6f4f8; font: inherit; font-size: max(13px, 2.6cqmin);
+  padding: .5em 1.2em; cursor: pointer; white-space: nowrap; animation: breathe 2.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
 
 /* 유튜브 플레이어: 오른쪽 아래 작게. 유튜브 약관상 플레이어는 화면에 보여야 하므로 숨기지 않는다.
    가로 160px: 화면을 덜 가리면서 재생은 되는 크기(직접 확인). 이렇게 작으면 유튜브가 조작 버튼을 거의 숨긴다 */
-#yt { position: absolute; right: 3%; bottom: 2%; width: 160px; aspect-ratio: 16 / 9; display: none; }
+#yt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 2%; width: 160px; aspect-ratio: 16 / 9; display: none; }
 .yt-open #yt { display: block; }
 #yt iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; }
-.yt-open #sound { opacity: 1; color: #8fe3ff; } /* 플레이어가 열려 있으면 ♪를 하늘색으로 */
-/* 세로 화면에서 플레이어가 열려 있으면 마지막 메시지를 조금 위로 → 플레이어에 가리지 않게 */
-@media (orientation: portrait) { .yt-open #finale { top: 58%; } }
+/* 열리면: 버튼은 플레이어 바로 위로 올라가 '끄기' 버튼이 되고, 깜빡임은 멈춘다 (눌렀던 자리에서 플레이어가 열리는 느낌) */
+.yt-open #sound { bottom: calc(2% + 90px + 8px); animation: none; opacity: .7; font-size: max(11px, 2cqmin); padding: .3em 1em; }
+/* 플레이어가 하단 가운데를 차지하므로, 열려 있는 동안 달별 문구와 마지막 메시지를 조금 위로 */
+.yt-open #caption { top: 64%; }
+.yt-open #finale { top: 56%; }
+/* 가로 화면은 메시지가 길게 내려와서(2027 글씨 바로 아래라 더 못 올림), '끄기' 버튼을 플레이어 위가 아니라 왼쪽 옆에 둔다 */
+@media (orientation: landscape) { .yt-open #sound { bottom: calc(2% + 30px); left: calc(50% - 88px); transform: translateX(-100%); } }
 

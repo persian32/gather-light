@@ -190,6 +190,7 @@ function setupYoutube() {
   btn.hidden = false; // mp3와 달리 처음부터 보여 준다 (눌러야 음악이 시작되므로)
   btn.addEventListener('click', () => {
     const open = document.body.classList.toggle('yt-open'); // toggle은 바꾼 뒤의 상태(true=열림)를 돌려준다
+    btn.textContent = open ? '✕ 음악 끄기' : '♪ 음악과 함께'; // 버튼 글자로 지금 할 수 있는 일을 알려 준다
     // 열 때 iframe을 새로 넣고, 닫을 때 통째로 지운다 → 페이지를 열기만 한 학생은 유튜브에 접속하지 않고, 닫으면 음악도 멈춤
     // youtube-nocookie.com = 유튜브 공식 '개인정보 보호 모드' 주소 (재생 전에는 쿠키를 남기지 않음)
     // autoplay=1: ♪를 누른 것 자체가 '사람의 터치'라서 PC에서는 바로 재생된다. 폰에서는 플레이어의 ▶를 한 번 더 눌러야 할 수 있음
