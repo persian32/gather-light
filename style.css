@@ -20,8 +20,8 @@ header, #caption, #finale, #codebox, #silhouette-slot { position: absolute; poin
 
 header { top: 5%; width: 100%; text-align: center; }
 h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
-#fromto { font-weight: 300; font-size: 2.8cqmin; opacity: 0.45; margin-top: 1cqmin; }
-#counter { font-weight: 300; font-size: 3cqmin; opacity: 0.8; margin-top: 2cqmin; letter-spacing: 0.05em; }
+#fromto { font-weight: 300; font-size: 2.8cqmin; opacity: 0.45; margin-top: 2.2cqmin; } /* 제목과 받는 사람은 한 묶음: 살짝만 띄움 */
+#counter { font-weight: 300; font-size: 3cqmin; opacity: 0.8; margin-top: 3.5cqmin; letter-spacing: 0.05em; }
 
 /* 행사명 + 한 줄 평: .show가 붙으면 떠오르고, 떼면 사라진다 (움직임은 CSS transition이 처리) */
 #caption { top: 76%; width: 100%; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
@@ -78,5 +78,7 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 .yt-open #caption { top: 64%; }
 .yt-open #finale { top: 56%; }
 /* 가로 화면은 메시지가 길게 내려와서(2027 글씨 바로 아래라 더 못 올림), '끄기' 버튼을 플레이어 위가 아니라 왼쪽 옆에 둔다 */
+/* 가로 화면은 메시지가 길어서 70%에 두면 하단 음악 버튼과 겹친다 → 2027 글씨 아래 빈자리(56%)로 항상 올림 */
+@media (orientation: landscape) { #finale { top: 56%; } }
 @media (orientation: landscape) { .yt-open #sound { bottom: calc(2% + 30px); left: calc(50% - 88px); transform: translateX(-100%); } }
 
