@@ -30,5 +30,10 @@
 - 2단계(예정): 뒷모습 실루엣, 사진 점묘화 → `index.html`의 `#silhouette-slot` 자리.
 - 학급 버전 아이디어: 학생이 답변을 쓸수록 빛이 풍성해지게 → 답변 하나마다 `addSparks(별번호, 개수)`를 부르면 된다.
 
+## 배포 (공개판)
+- 저장소 이름 예정: `gather-light` (공개, GitHub Pages) → `persian32.github.io/gather-light/`
+- 캐시: `style.css`·`main.js`를 고쳐서 다시 올릴 때 `index.html`의 `?v=` 숫자를 올린다. `config.json`은 no-cache로 읽어서 따로 할 일 없음.
+- 공개판 `config.json`에는 `teachers`를 넣지 않는다(선생님 동의 전까지).
+
 ## 실행
 `python3 -m http.server 8000` → http://localhost:8000 (자동 재생: `/?auto=1`)

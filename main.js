@@ -50,7 +50,9 @@ let captionTimer;
 async function start() {
   // fetch는 파일을 "주문"하고, await는 배달될 때까지 기다린다.
   // 그래서 파일을 더블클릭(file://)으로 열면 안 되고 로컬 서버가 필요하다.
-  config = await (await fetch('config.json')).json();
+  // cache: 'no-cache' = "기억해 둔 게 있어도 서버에 바뀌었는지 꼭 물어보고 써라".
+  // 문구(config.json)는 자주 고치니까 고친 내용이 학생 폰에 바로 보이게 한다.
+  config = await (await fetch('config.json', { cache: 'no-cache' })).json();
 
   document.body.classList.toggle('auto', AUTO); // CSS가 .auto를 보고 9:16 틀·코드 영역을 켠다
   document.getElementById('title').textContent = config.title;
