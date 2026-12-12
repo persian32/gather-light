@@ -622,7 +622,7 @@ function drawStars(now, e) {
     ctx.fillStyle = `rgba(240,252,255,${Math.min(1, 0.4 + tw * 0.15 + on * 0.45)})`; // 별 알맹이
     ctx.beginPath(); ctx.arc(s.x, s.y, r + burst * 6, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = `rgba(200,228,240,${(0.25 + on * 0.5) * (1 - gathered)})`; // 달 라벨 ('2027'로 모일 때 사라짐)
+    ctx.fillStyle = `rgba(200,228,240,${(0.4 + on * 0.35) * (1 - gathered)})`; // 달 라벨: 꺼진 별 40%(가까이 보면 읽힘), 켜지면 75% ('2027'로 모일 때 사라짐)
     ctx.fillText(config.items[i].month, s.x, s.y + r + fs * 1.6);
   });
 }
