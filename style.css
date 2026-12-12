@@ -67,18 +67,22 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
 
-/* 유튜브 플레이어: 오른쪽 아래 작게. 유튜브 약관상 플레이어는 화면에 보여야 하므로 숨기지 않는다.
-   가로 160px: 화면을 덜 가리면서 재생은 되는 크기(직접 확인). 이렇게 작으면 유튜브가 조작 버튼을 거의 숨긴다 */
-#yt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 2%; width: 160px; aspect-ratio: 16 / 9; display: none; }
+/* 유튜브 플레이어: 하단 가운데. 유튜브 규칙상 ① 화면에 보여야 하고 ② 최소 200×200px이어야 한다.
+   200px보다 작으면 폰에서 ▶를 눌렀을 때 재생 대신 유튜브 앱으로 넘어간다(실제로 겪음). 영상은 정사각형 안에 가로로 들어간다 */
+#yt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 2%; width: 200px; height: 200px; display: none; }
 .yt-open #yt { display: block; }
 #yt iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; }
-/* 열리면: 버튼은 플레이어 바로 위로 올라가 '끄기' 버튼이 되고, 깜빡임은 멈춘다 (눌렀던 자리에서 플레이어가 열리는 느낌) */
-.yt-open #sound { bottom: calc(2% + 90px + 8px); animation: none; opacity: .7; font-size: max(11px, 2cqmin); padding: .3em 1em; }
-/* 플레이어가 하단 가운데를 차지하므로, 열려 있는 동안 달별 문구와 마지막 메시지를 조금 위로 */
+/* 열리면: 버튼은 '✕ 끄기'로 작아져 플레이어 왼쪽 옆으로. 위에 두면 그만큼 문구 자리가 줄어든다. 깜빡임도 멈춘다 */
+.yt-open #sound { bottom: calc(2% + 85px); left: calc(50% - 108px); transform: translateX(-100%);
+  animation: none; opacity: .7; font-size: max(11px, 2cqmin); padding: .3em .9em; }
+/* 플레이어가 열려 있는 동안 달별 문구와 마지막 메시지를 조금 위로 → 플레이어에 가리지 않게 */
 .yt-open #caption { top: 64%; }
 .yt-open #finale { top: 56%; }
-/* 가로 화면은 메시지가 길게 내려와서(2027 글씨 바로 아래라 더 못 올림), '끄기' 버튼을 플레이어 위가 아니라 왼쪽 옆에 둔다 */
-/* 가로 화면은 메시지가 길어서 70%에 두면 하단 음악 버튼과 겹친다 → 2027 글씨 아래 빈자리(56%)로 항상 올림 */
-@media (orientation: landscape) { #finale { top: 56%; } }
-@media (orientation: landscape) { .yt-open #sound { bottom: calc(2% + 30px); left: calc(50% - 88px); transform: translateX(-100%); } }
+/* 가로 화면: 메시지가 길어서 70%면 하단 버튼과 겹침 → 2027 글씨 아래(56%)로 항상 올림.
+   플레이어는 옆 공간이 넉넉한 오른쪽 아래 구석으로 → 가운데 메시지와 겹치지 않음 */
+@media (orientation: landscape) {
+  #finale { top: 56%; }
+  #yt { left: auto; right: 3%; transform: none; }
+  .yt-open #sound { left: auto; right: calc(3% + 208px); transform: none; }
+}
 
