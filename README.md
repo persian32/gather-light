@@ -21,6 +21,15 @@ python3 -m http.server 8000
 ```
 http://localhost:8000 — 자동 재생(9:16): `/?auto=1`
 
+## 영상 만들기 (쇼츠·전광판, 1080×1920)
+자동 재생 화면을 한 장면씩 찍어 mp4로 만든다. 필요한 것: Google Chrome, ffmpeg(`brew install ffmpeg`), Node.js.
+위 '실행'으로 로컬 서버를 켜 둔 상태에서:
+```bash
+cd tools && npm install
+node record.mjs "http://localhost:8000/?auto=1" ../Ref/영상.mp4 50
+```
+마지막 숫자는 영상 길이(초). 소리는 없다(쇼츠 앱에서 음원을 입힌다).
+
 ## 고친 게 안 보일 때
 브라우저가 예전 파일을 기억(캐시)한 것. `index.html`의 `style.css?v=1`, `main.js?v=1` 숫자를 올려서 다시 올린다.
 

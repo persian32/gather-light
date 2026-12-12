@@ -16,6 +16,7 @@
   - 시판 곡 mp3는 공개 저장소에 올리지 않는다. AI 생성 후보는 `Ref/웹음악_A·B.mp3`(git 제외, 미채택)
 - `index.html` / `style.css` / `main.js` — 프레임워크 없이 HTML + canvas
 - `font/` — Paperlogy 글꼴. `Ref/` — 참고 영상(git에 넣지 않음)
+- `tools/record.mjs` — 쇼츠·전광판 영상(1080×1920, 30fps) 생성. 가짜 시계로 1/30초씩 넘기며 한 장씩 찍어 ffmpeg로 이음(사용법은 README). 결과물·썸네일은 `Ref/`(현재 썸네일 0:25.4 장면)
 
 ## 작업 규칙
 - 코드를 쓰기 전에 계획을 보여주고 승인 후 진행한다.
