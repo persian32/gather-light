@@ -53,3 +53,8 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 /* 2가 3이 되는 순간: 위쪽 문구가 잠깐 밝아졌다가 남음 */
 #fromto { transition: opacity 1.5s; }
 .third #fromto { opacity: 0.9; }
+
+/* 음소거 버튼: 오른쪽 위 구석에 작게. 다른 글자들은 터치를 통과시키지만(pointer-events: none) 이건 눌려야 하므로 따로 둔다 */
+#sound { position: absolute; top: 3%; right: 4%; background: none; border: 0; color: #e6f4f8; font-size: 5cqmin; opacity: 0.6; cursor: pointer; padding: 1.5cqmin; }
+#sound.off { opacity: 0.2; text-decoration: line-through; }
+#sound[hidden] { display: none; }

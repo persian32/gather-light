@@ -11,6 +11,7 @@
 ## 파일
 - `config.json` — 모든 문구(보내는 사람, 받는 사람, 제목, 달별 항목 12개, 마지막 메시지, 담임 이름 `teachers`)
   - `to`에 '2학년'이 들어 있어야 엔딩에서 '3학년'으로 바뀐다. `teachers`는 없어도 된다(학급 버전).
+- `music.mp3` — 웹 배경음악(아직 없음). 첫 터치에 시작(`startMusic`), ♪ 버튼으로 음소거. `?auto=1`에는 음악 없음(쇼츠는 유튜브 앱에서 음악 입힘)
 - `index.html` / `style.css` / `main.js` — 프레임워크 없이 HTML + canvas
 - `font/` — Paperlogy 글꼴. `Ref/` — 참고 영상(git에 넣지 않음)
 

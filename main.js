@@ -56,13 +56,15 @@ async function start() {
 
   document.body.classList.toggle('auto', AUTO); // CSS가 .auto를 보고 9:16 틀·코드 영역을 켠다
   document.getElementById('title').textContent = config.title;
-  document.getElementById('fromto').textContent = `${config.from} → ${config.to}`;
+  // 위쪽에는 받는 사람만. 보내는 사람은 엔딩 서명(#finale .from)에서만 보여 준다
+  document.getElementById('fromto').textContent = config.to;
   document.querySelector('#finale .from').textContent = config.from;
 
   stars = config.items.map(() => ({ x: 0, y: 0, lit: false, litAt: 0 }));
   segStart = new Array(stars.length - 1).fill(null);
   makeDots();
   makeNames();
+  setupMusic();
   resize();
   updateCounter();
 
@@ -126,6 +128,7 @@ function updateCounter() {
 // ---------- 입력 ----------
 function onPointer(e) {
   if (AUTO) return; // 자동 재생 중에는 손으로 못 켜게
+  startMusic();     // 첫 터치에서 음악 시작 (두 번째부터는 startMusic이 알아서 무시)
   const r = canvas.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
   // 가장 가까운 별을 찾아서, 손가락 크기(30px) 안이면 켠다. 별 점이 작아서 정확히 누르기 어렵기 때문
@@ -135,6 +138,40 @@ function onPointer(e) {
     if (d < bestDist) { best = i; bestDist = d; }
   });
   if (best >= 0) lightStar(best);
+}
+
+// ---------- 음악 ----------
+// 왜 첫 터치에 시작하나: 브라우저는 사람이 화면을 누르기 전에는 소리를 못 내게 막는다(갑자기 소리 나는 광고 방지).
+// 그래서 첫 별을 누르는 순간이 음악을 켤 수 있는 첫 기회다.
+let music = null;
+
+function setupMusic() {
+  // 자동 재생(?auto=1)은 전광판(소리 끔)·쇼츠(앱에서 음악 입힘) 녹화용이라 음악을 넣지 않는다
+  if (AUTO || !config.music) return;
+  music = new Audio(config.music);
+  music.loop = true;   // 별을 천천히 누르는 학생도 있으니 곡이 끝나면 처음부터 반복
+  music.volume = 0;    // 0에서 시작해 startMusic에서 서서히 키운다
+  const btn = document.getElementById('sound');
+  btn.addEventListener('click', () => {
+    music.muted = !music.muted;              // 교실에서 연 학생이 바로 끌 수 있게
+    btn.classList.toggle('off', music.muted); // CSS: 꺼지면 흐리게
+  });
+}
+
+function startMusic() {
+  if (!music || !music.paused) return; // 음악이 없거나 이미 재생 중이면 할 일 없음
+  // play()는 "재생해 달라"는 약속(Promise)을 돌려준다. 성공했을 때만 음소거 버튼을 보여 주고,
+  // 파일이 없거나 막히면(catch) 조용히 넘어간다 → music.mp3를 아직 안 넣어도 페이지는 그대로 동작
+  music.play().then(() => { document.getElementById('sound').hidden = false; }).catch(() => {});
+  // 2초에 걸쳐 볼륨 0 → 0.6 (갑자기 꽝 하고 시작하지 않게)
+  // ponytail: 아이폰은 volume 조절을 무시해서 페이드 없이 바로 시작됨. 필요하면 Web Audio의 GainNode로 교체
+  const t0 = performance.now();
+  const fade = () => {
+    const k = Math.min(1, (performance.now() - t0) / 2000);
+    music.volume = 0.6 * k;
+    if (k < 1) requestAnimationFrame(fade);
+  };
+  fade();
 }
 
 // ---------- 자동 재생 ----------
@@ -272,7 +309,7 @@ function draw(now) {
   }
   if (e >= BOOM && !document.body.classList.contains('third')) {
     // 2027 별이 터지는 순간 위쪽 문구의 '2학년'이 '3학년'으로 (CSS: 밝아짐)
-    document.getElementById('fromto').textContent = `${config.from} → ${config.to.replace('2학년', '3학년')}`;
+    document.getElementById('fromto').textContent = config.to.replace('2학년', '3학년');
     document.body.classList.add('third');
   }
   if (e >= BOOM + 6) typeFinale(e - BOOM - 6);
