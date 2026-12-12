@@ -62,3 +62,13 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 #sound { position: absolute; top: 3%; right: 4%; background: none; border: 0; color: #e6f4f8; font-size: 5cqmin; opacity: 0.6; cursor: pointer; padding: 1.5cqmin; }
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
+
+/* 유튜브 플레이어: 오른쪽 아래 작게. 유튜브 약관상 플레이어는 화면에 보여야 하므로 숨기지 않는다.
+   가로 200px = 유튜브가 퍼가기 기본값으로 주는 크기. 이보다 작으면 재생 버튼·글자가 뭉개진다 */
+#yt { position: absolute; right: 3%; bottom: 2%; width: 200px; aspect-ratio: 16 / 9; display: none; }
+.yt-open #yt { display: block; }
+#yt iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; }
+.yt-open #sound { opacity: 1; color: #8fe3ff; } /* 플레이어가 열려 있으면 ♪를 하늘색으로 */
+/* 세로 화면에서 플레이어가 열려 있으면 마지막 메시지를 조금 위로 → 플레이어에 가리지 않게 */
+@media (orientation: portrait) { .yt-open #finale { top: 58%; } }
+

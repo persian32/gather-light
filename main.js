@@ -151,7 +151,9 @@ let music = null;
 
 function setupMusic() {
   // 자동 재생(?auto=1)은 전광판(소리 끔)·쇼츠(앱에서 음악 입힘) 녹화용이라 음악을 넣지 않는다
-  if (AUTO || !config.music) return;
+  if (AUTO) return;
+  if (config.youtube) return setupYoutube(); // 시판 곡은 mp3 대신 공식 유튜브 플레이어로
+  if (!config.music) return;
   music = new Audio(config.music);
   music.loop = true;   // 별을 천천히 누르는 학생도 있으니 곡이 끝나면 처음부터 반복
   music.volume = 0;    // 0에서 시작해 startMusic에서 서서히 키운다
@@ -159,6 +161,25 @@ function setupMusic() {
   btn.addEventListener('click', () => {
     music.muted = !music.muted;              // 교실에서 연 학생이 바로 끌 수 있게
     btn.classList.toggle('off', music.muted); // CSS: 꺼지면 흐리게
+  });
+}
+
+// 유튜브 플레이어: ♪를 누르면 화면 오른쪽 아래에 열리고, 다시 누르면 닫힌다.
+// 왜 이렇게? 시판 곡(mp3)은 공개 저장소에 올릴 수 없지만, 공식 영상을 '보이는 플레이어'로 퍼가는 건
+// 유튜브가 허용하는 방식이다. 그래서 플레이어를 숨기지 않고, 닫으면 소리도 멈추게 한다.
+function setupYoutube() {
+  const btn = document.getElementById('sound');
+  const box = document.getElementById('yt');
+  btn.hidden = false; // mp3와 달리 처음부터 보여 준다 (눌러야 음악이 시작되므로)
+  btn.addEventListener('click', () => {
+    const open = document.body.classList.toggle('yt-open'); // toggle은 바꾼 뒤의 상태(true=열림)를 돌려준다
+    // 열 때 iframe을 새로 넣고, 닫을 때 통째로 지운다 → 페이지를 열기만 한 학생은 유튜브에 접속하지 않고, 닫으면 음악도 멈춤
+    // youtube-nocookie.com = 유튜브 공식 '개인정보 보호 모드' 주소 (재생 전에는 쿠키를 남기지 않음)
+    // autoplay=1: ♪를 누른 것 자체가 '사람의 터치'라서 PC에서는 바로 재생된다. 폰에서는 플레이어의 ▶를 한 번 더 눌러야 할 수 있음
+    box.innerHTML = open
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(config.youtube)}?autoplay=1&playsinline=1"
+           title="배경음악" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : '';
   });
 }
 
@@ -291,7 +312,8 @@ function makeNames() {
   list.forEach((name, k) => {
     const half = Math.ceil(list.length / 2);
     const side = k < half ? k : k - half;                              // 각 끝에서 몇 번째인지
-    const along = k < half ? 0.03 + side * 0.045 : 0.97 - side * 0.045; // 왼쪽 아래 끝 / 오른쪽 위 끝
+    // 왼쪽 묶음은 띠를 따라 조금 위(0.18~)에서 시작 → 화면 아래쪽 마지막 메시지와 떨어지게. 오른쪽 위 묶음은 끝에서부터
+    const along = k < half ? 0.18 + side * 0.04 : 0.97 - side * 0.045;
     // 지그재그는 좌우로만 준다. 위아래로 주면 세로 화면에서 이름이 화면 끝에 몰릴 때 서로 겹치기 때문
     // (along이 이름마다 다르니 높이 gy는 이름마다 한 줄씩 따로 생긴다)
     const off = (k % 2 ? 1 : -1) * 0.03;

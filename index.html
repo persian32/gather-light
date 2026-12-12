@@ -6,7 +6,7 @@
   <title>빛을 모으다</title>
   <!-- ?v=1: 브라우저가 예전 파일을 기억(캐시)해 두고 새 파일을 안 받는 문제를 막는 이름표.
        style.css나 main.js를 고쳐서 다시 올릴 때마다 숫자를 하나씩 올린다(두 곳 같이). -->
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <!-- 무대: 평소엔 화면 전체, ?auto=1이면 9:16 틀 -->
@@ -21,8 +21,10 @@
       <p id="counter"></p>
     </header>
 
-    <!-- 음악 음소거 버튼: 음악이 실제로 재생되기 시작하면 main.js가 hidden을 풀어서 보이게 한다 -->
+    <!-- 음악 버튼: mp3면 음소거 버튼, 유튜브면 플레이어를 여닫는 버튼 (main.js가 hidden을 풀어서 보이게 한다) -->
     <button id="sound" hidden aria-label="음악 켜기/끄기">♪</button>
+    <!-- 유튜브 플레이어가 들어갈 자리. 열 때만 main.js가 iframe을 넣는다 -->
+    <div id="yt"></div>
 
     <div id="caption">
       <p class="event"></p>
@@ -41,6 +43,6 @@
     <div id="codebox"><pre id="code"></pre></div>
   </div>
 
-  <script src="main.js?v=3"></script>
+  <script src="main.js?v=4"></script>
 </body>
 </html>
