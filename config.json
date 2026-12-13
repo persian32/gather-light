@@ -4,18 +4,18 @@
   "title": "빛을 모으다",
   "youtube": "HV1CMDhemt0",
   "items": [
-    { "month": "2월", "event": "반 배정 발표", "mood": "mid", "note": "명단 보고 소리 질렀다. 이유는 비밀" },
-    { "month": "3월", "event": "개학", "mood": "down", "note": "8시 등교. Seriously?" },
-    { "month": "4월", "event": "중간고사", "mood": "down", "note": "첫 성적표. 조용히 접었다" },
-    { "month": "5월", "event": "스승의 날", "mood": "up", "note": "노래 부르면 수업 안하실 줄 알았는데... 아니더라" },
-    { "month": "6월", "event": "수학여행", "mood": "up", "note": "폭우가 웬말이냐. 그래도 다들 웃고 있었다" },
-    { "month": "7월", "event": "기말고사", "mood": "down", "note": "기말이요? 그냥 지나갔어요" },
-    { "month": "8월", "event": "방학", "mood": "up", "note": "기억은 나지 않는다. 너무 빨리 지나가서" },
-    { "month": "9월", "event": "모의고사, 추석", "mood": "mid", "note": "시험은 지나갔고, 송편은 남았다" },
-    { "month": "10월", "event": "축제", "mood": "up", "note": "강당이 꽉 찼다. 우리학교 인기 대폭발" },
-    { "month": "11월", "event": "수능 응원", "mood": "mid", "note": "선배를 응원하러 갔다. 내가 눈물이 나노" },
-    { "month": "12월", "event": "기말고사, 크리스마스", "mood": "up", "note": "시험이 크리스마스의 행복을 막을 순 없어" },
-    { "month": "2027", "event": "고3", "mood": "mid", "note": "예? 저희가 고3이라구요?" }
+    { "month": "2월", "event": "반 배정 발표", "mood": "mid", "note": "명단 보고 소리 지르더라. 왜 그랬어?" },
+    { "month": "3월", "event": "개학", "mood": "down", "note": "8시까지 등교. 누가 지각하니?" },
+    { "month": "4월", "event": "중간고사", "mood": "down", "note": "첫 성적표. 다들 조용히 접더라" },
+    { "month": "5월", "event": "스승의 날", "mood": "up", "note": "노래 부르면 수업 안 할 줄 알았지?" },
+    { "month": "6월", "event": "수학여행", "mood": "up", "note": "제주도에 웬 폭우? 일정까지 취소됐다" },
+    { "month": "7월", "event": "기말고사", "mood": "down", "note": "기말고사. 얘들아, 이제 공부 좀 할까?" },
+    { "month": "8월", "event": "방학", "mood": "up", "note": "기억이 나지 않아. 너무 빨리 지나가서" },
+    { "month": "9월", "event": "모의고사, 추석", "mood": "mid", "note": "시험은 슬프지만 명절 음식은 먹어야지" },
+    { "month": "10월", "event": "축제", "mood": "up", "note": "강당이 꽉 찼어. 우리 학교 인기 이 정도야?" },
+    { "month": "11월", "event": "수능 응원", "mood": "mid", "note": "선배들 응원하자. 근데, 너희가 왜 이리 긴장해?" },
+    { "month": "12월", "event": "기말고사, 크리스마스", "mood": "up", "note": "시험이 크리스마스의 행복을 막을 순 없겠지?" },
+    { "month": "2027", "event": "고3", "mood": "mid", "note": "너희가 드디어 고3이라니!" }
   ],
-  "finalMessage": "2026은 여기까지.\n너희 덕분에 너무 즐거운 한해였어.\n2027년, 응원할게."
+  "finalMessage": "2026은 여기까지.\n너희 덕분에 너무 즐거운 한 해였어.\n2027년, 응원할게."
 }
