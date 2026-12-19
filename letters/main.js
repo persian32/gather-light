@@ -67,6 +67,8 @@ async function start() {
 
   document.getElementById('title').textContent = config.title;
   document.getElementById('fromto').textContent = config.to;
+  // 범례: 작은 별이 무엇인지 한 줄로 알려 준다 → 숫자 없이도 '별이 많은 달 = 많이 고른 달'로 읽힌다
+  document.getElementById('legend').textContent = config.legend;
   document.querySelector('#finale .from').textContent = config.from;
 
   stars = config.items.map(() => ({ x: 0, y: 0, lit: false, litAt: 0, count: 0, open: 0 }));
@@ -139,13 +141,13 @@ function addSparks(i, count) {
   }
 }
 
-// 자막: 행사명 + 그 달을 고른 글 수 (한 줄 평 대신 숫자를 담백하게)
+// 자막: 행사명만. 몇 명이 골랐는지는 숫자 대신 작은 별의 수로 보여 준다
+// (2027처럼 config에 note가 있는 별만 둘째 줄을 쓴다)
 function showCaption(i) {
-  const item = config.items[i], n = stars[i].count;
+  const item = config.items[i];
   const el = document.getElementById('caption');
   el.querySelector('.event').textContent = `${item.month} · ${item.event}`;
-  el.querySelector('.note').textContent =
-    item.note || (n ? `${n}명이 이 달을 골랐다` : '아무도 고르지 않았다');
+  el.querySelector('.note').textContent = item.note || '';
   el.classList.add('show');
   clearTimeout(captionTimer);
 }
@@ -281,7 +283,8 @@ function resize() {
 
 function layout() {
   const n = stars.length;
-  const top = H * 0.22;
+  // 가로 화면은 위쪽 글자(범례 포함 4줄)가 화면 높이에서 차지하는 비율이 커서 별을 더 아래(30%)부터 놓는다
+  const top = H * (W < H ? 0.22 : 0.3);
   const bottom = H * (W < H ? 0.66 : 0.6);
 
   if (W < H) {
@@ -325,7 +328,7 @@ function layout() {
     // 고리 중심 = 달 별 자리. 단, 가장 바깥 고리가 화면 밖으로 나가지 않게 안쪽으로 당긴다
     const R = R0 + Math.max(0, k - 1) * GAP + 12;
     s.cx = fit(s.bx, R, W - R);
-    s.cy = fit(s.by, H * 0.24 + R, H * 0.74 - R); // 위 0.24 = 위쪽 글자(제목·받는 사람·읽은 글) 아래, 아래 0.74 = 자막 위
+    s.cy = fit(s.by, H * (W < H ? 0.24 : 0.3) + R, H * 0.74 - R); // 위 = 위쪽 글자 아래, 아래 0.74 = 자막 위
   });
 
   // 엔딩용 글씨 '2027' (공개판과 같음)
