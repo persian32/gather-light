@@ -63,7 +63,7 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 #sound { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.06);
   border: 1px solid rgba(230,244,248,.35); border-radius: 999px; color: #e6f4f8; font: inherit; font-size: max(15px, 2.6cqmin); /* 버튼을 눌러야만 음악이 나오니 잘 보여야 함 */
   padding: .5em 1.2em; cursor: pointer; white-space: nowrap; animation: breathe 2.8s ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
+@keyframes breathe { 0%, 100% { opacity: .4; } 50% { opacity: 1; } } /* 깜박임이 분명해야 '누를 수 있는 것'으로 눈에 띔 (편지판과 같게) */
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
 /* AI 곡 표기(아트리스트 라이선스): 맨 아래 작고 흐리게 */
