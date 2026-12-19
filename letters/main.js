@@ -439,15 +439,21 @@ function drawSparks(now) {
 function drawNotes(now, e) {
   const fade = 1 - 0.5 * ease(clamp((e - BOOM - 2) / 4)); // 은하수가 생기면 살짝 물러남
   ctx.fillStyle = `rgb(${CORE})`;
+  ctx.strokeStyle = `rgb(${CORE})`;
+  ctx.lineWidth = 1.2;
   ctx.shadowColor = LINE;
   for (const p of notes) {
     const s = stars[p.star];
     const { x, y } = notePos(p);
     const tw = 0.5 + 0.5 * Math.sin(now / 1000 * p.speed + p.phase);
-    const size = 1.1 + s.open * (p.read ? 2.2 : 1.5) + (p === cardNote ? 1.5 : 0);
-    ctx.globalAlpha = Math.min(1, (0.4 + 0.3 * tw + s.open * (p.read ? 0.5 : 0.25)) * fade * s.fade);
-    ctx.shadowBlur = 4 + s.open * 8;
-    ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+    const size = 1.1 + s.open * 2.2 + (p === cardNote ? 1.5 : 0);
+    // 펼친 고리에서 읽은 글은 '흐린 빈 고리(○)', 안 읽은 글은 '밝게 반짝이는 점(●)'
+    // → 밝기만이 아니라 모양도 달라서 어떤 글을 읽었는지 한눈에 구분된다(작은 화면·어두운 화면에서도)
+    const done = p.read && p !== cardNote && s.open > 0.5;
+    ctx.globalAlpha = Math.min(1, (done ? 0.35 : 0.4 + 0.3 * tw + s.open * 0.4) * fade * s.fade);
+    ctx.shadowBlur = done ? 0 : 4 + s.open * 8;
+    ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2);
+    if (done) ctx.stroke(); else ctx.fill();
   }
   ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;
