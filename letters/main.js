@@ -168,6 +168,7 @@ function showCard(p) {
   const card = document.getElementById('card');
   card.querySelector('.month').textContent = config.items[p.star].month;
   card.querySelector('.text').textContent = p.text; // textContent: 글에 < > 같은 기호가 있어도 그대로 글자로 보임(안전)
+  card.scrollTop = 0; // 앞 글을 스크롤해 내려간 상태로 다음 글이 열리지 않게 맨 위로
   document.body.classList.add('card-open'); // CSS: 카드 나타남 + 배경 어둡게
   updateCounter();
 }
@@ -178,19 +179,14 @@ function closeCard() {
 }
 
 // ---------- 입력 ----------
-// 누른 곳에 따라 차례로 판단한다: ① 카드 위 → 닫기 ② 펼친 달의 작은 별 → 카드 ③ 카드가 떠 있으면 닫기
-// ④ 달 별 → 켜기/펼치기 ⑤ 빈 곳 → 펼친 고리 오므리기
-// 카드·글자 층은 터치를 통과시키고(pointer-events: none) 판단은 전부 여기서 한다 → 규칙이 한 곳에 모임
+// 누른 곳에 따라 차례로 판단한다: ① 펼친 달의 작은 별 → 카드 ② 카드가 떠 있으면 닫기
+// ③ 달 별 → 켜기/펼치기 ④ 빈 곳 → 펼친 고리 오므리기
+// 글자 층은 터치를 통과시키고 판단은 여기서 한다. 단, 열린 카드는 스크롤을 위해 터치를 직접 받으므로
+// 카드 위를 누른 건 여기까지 오지 않는다(카드 밖 = 빈 곳을 눌러야 닫힘)
 function onPointer(e) {
   if (endingAt !== null) return; // 엔딩이 시작되면 입력 받지 않음
   const r = canvas.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
-
-  if (cardNote) {
-    // 카드 뒤에 가려진 작은 별이 잘못 눌리지 않게, 카드 안을 누르면 닫기만 한다
-    const c = document.getElementById('card').getBoundingClientRect();
-    if (e.clientX > c.left && e.clientX < c.right && e.clientY > c.top && e.clientY < c.bottom) return closeCard();
-  }
 
   // 반지름 15px = 고리 간격(30px)의 절반 → 이웃 작은 별과 누르는 범위가 겹치지 않음
   const mine = notes.filter(p => p.star === openMonth);

@@ -39,7 +39,9 @@
 - 공개판 엔진을 `letters/`에 **복사**해서 고친 것. 공개판 파일(`index.html`·`main.js`·`style.css`·`config.json`)은 건드리지 않는다 → 고친 뒤 `git diff --stat -- index.html main.js style.css config.json`이 비어 있어야 함.
 - `letters/config.json` = 문구, `letters/letters.json` = 학생 글(`{"10월": [글, ...]}`). 작은 별 하나 = 글 하나, 달 별 주위에 처음부터 무리로 보임. 금색(공개판은 하늘색).
 - 2027 별 = 문: 11개 달을 다 켜야 열림. 엔딩 메시지의 `{n}`·`{top}`은 코드가 데이터로 채움.
-- 1단계는 가짜 데이터(10월 40개, 4·8월 빈 달). 실제 CSV는 `Ref/`에만, 원본·검토표 커밋 금지. 캐시 번호는 `letters/index.html`의 `?v=`를 따로 올림.
+- 실제 글(2026-12-19): 응답 63개 → 52개. `python3 tools/letters_csv.py "Ref/응답.csv"`가 letters.json을 만든다. 뺄 글은 스크립트의 `EXCLUDE`(응답 번호). 학생 글은 고치지 않음(앞뒤 빈칸만). 원본 CSV는 `Ref/`에만, 커밋 금지.
+- 폼의 50자 제한이 안 걸려서 긴 글(최대 446자)이 있음 → 카드는 짧은 글은 4줄 크기, 긴 글은 화면 70%까지 늘고 카드 안 스크롤.
+- 캐시 번호는 `letters/index.html`의 `?v=`를 따로 올림.
 
 ## 배포 (공개판)
 - 저장소 이름 예정: `gather-light` (공개, GitHub Pages) → `persian32.github.io/gather-light/`

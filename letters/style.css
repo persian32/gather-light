@@ -35,17 +35,21 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 /* 카드가 뜨면 배경을 살짝 어둡게 (하늘이 보이는 정도로만) */
 #dim { inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .3s; }
 .card-open #dim { opacity: 1; }
-/* 크기 고정: 폭 = 무대의 80%(PC는 최대 360px), 높이 = 글 4줄이 들어가는 만큼.
-   글 길이와 상관없이 같은 크기라서 카드를 넘길 때 화면이 들썩이지 않는다 */
-#card { left: 50%; top: 50%; width: min(80%, 360px); height: 11.5em; font-size: clamp(15px, 4.2cqmin, 18px); /* 폭이 360px에서 멈추니 글자도 18px에서 멈춰야 4줄 안에 들어감 */
+/* 폭 = 무대의 80%(PC는 최대 360px). 높이: 짧은 글(대부분)은 4줄 크기로 같고(min-height),
+   실제 응답엔 50자 넘는 글이 있어서(최대 446자) 긴 글만 늘어나다가 무대 높이 70%에서 멈추고 카드 안에서 스크롤 */
+#card { left: 50%; top: 50%; width: min(80%, 360px); min-height: 11.5em; max-height: 70%; overflow-y: auto; font-size: clamp(15px, 4.2cqmin, 18px); /* 폭이 360px에서 멈추니 글자도 18px에서 멈춰야 4줄 안에 들어감 */
   padding: 1.3em 1.4em; border-radius: 14px; text-align: center;
   background: rgba(24, 18, 10, .92); border: 1px solid rgba(255, 200, 120, .35); box-shadow: 0 0 30px rgba(255, 190, 100, .15);
-  display: flex; flex-direction: column; justify-content: center; gap: .8em;
+  display: flex; flex-direction: column; gap: .8em;
   opacity: 0; transform: translate(-50%, -50%) scale(.96); transition: opacity .25s, transform .25s; }
-.card-open #card { opacity: 1; transform: translate(-50%, -50%); }
+.card-open #card { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; } /* 열린 카드만 터치를 받음 → 긴 글을 손가락으로 스크롤 */
+/* 가운데 정렬을 justify-content: center 대신 위아래 margin: auto로 한다.
+   center는 글이 카드보다 길 때 위쪽이 잘려 스크롤로도 못 보는데, auto 여백은 공간이 없으면 0이 되어 안 잘림 */
+#card .month { margin-top: auto; }
+#card .text { margin-bottom: auto; }
 #card .month { font-size: .8em; color: #ffc36b; letter-spacing: .1em; }
 /* keep-all: 한국어를 어절(띄어쓰기) 단위로 줄바꿈 → 단어 중간에서 끊기지 않음 */
-#card .text { font-weight: 300; line-height: 1.7; word-break: keep-all; }
+#card .text { font-weight: 300; line-height: 1.7; word-break: keep-all; white-space: pre-line; } /* pre-line: 학생이 쓴 줄바꿈 그대로 */
 
 /* ---------- 음악 (공개판과 같음) ---------- */
 #sound { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.06);
