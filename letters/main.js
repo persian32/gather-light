@@ -158,6 +158,7 @@ function doorOpen() { return stars.slice(0, -1).every(s => s.lit); }
 function showCard(p) {
   p.read = true;
   cardNote = p;
+  cardShownAt = performance.now(); // 실수 방지(nextCard)용: 카드가 뜬 시각
   const card = document.getElementById('card');
   card.querySelector('.month').textContent = config.items[p.star].month;
   card.querySelector('.text').textContent = p.text; // textContent: 글에 < > 같은 기호가 있어도 그대로 글자로 보임(안전)
@@ -173,7 +174,10 @@ function showCard(p) {
 
 // 카드를 톡 누르면 → 같은 달의 다음 안 읽은 글 (고리 순서대로, 끝에 가면 앞에서 다시 찾음). 없으면 닫기.
 // 손가락으로 끌어 스크롤한 뒤에는 브라우저가 click을 보내지 않으므로, 스크롤과 누름이 저절로 구분된다
+let cardShownAt = 0;
 function nextCard() {
+  // 카드가 뜬 지 0.6초 안의 누름은 무시 → 손가락이 두 번 닿아 글을 못 보고 넘어가는(그리고 ○가 되는) 실수 방지
+  if (performance.now() - cardShownAt < 600) return;
   const month = notes.filter(n => n.star === cardNote.star);
   const i = month.indexOf(cardNote);
   const rest = month.slice(i + 1).concat(month.slice(0, i)); // 지금 글 다음부터 한 바퀴
