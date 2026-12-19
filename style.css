@@ -61,7 +61,7 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 /* 음소거 버튼: 오른쪽 위 구석에 작게. 다른 글자들은 터치를 통과시키지만(pointer-events: none) 이건 눌려야 하므로 따로 둔다 */
 /* 음악 버튼: 하단 가운데 알약 모양. 기호(♪)만 있으면 누르는 건지 모르니 글자를 함께 쓰고, 천천히 숨 쉬듯 깜빡여 눈에 띄게 */
 #sound { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.06);
-  border: 1px solid rgba(230,244,248,.35); border-radius: 999px; color: #e6f4f8; font: inherit; font-size: max(13px, 2.6cqmin);
+  border: 1px solid rgba(230,244,248,.35); border-radius: 999px; color: #e6f4f8; font: inherit; font-size: max(15px, 2.6cqmin); /* 버튼을 눌러야만 음악이 나오니 잘 보여야 함 */
   padding: .5em 1.2em; cursor: pointer; white-space: nowrap; animation: breathe 2.8s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
 #sound.off { opacity: 0.2; text-decoration: line-through; }
