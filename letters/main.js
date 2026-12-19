@@ -191,7 +191,7 @@ function onPointer(e) {
   if (i === stars.length - 1 && !doorOpen()) return; // 2027 문은 아직 잠김
 
   // 글이 없는 달(빈 달, 2027)은 펼칠 고리가 없으니 펼치지 않는다 → 다른 달이 괜히 흐려지지 않게
-  if (!s.lit) { startMusic(); lightStar(i); openMonth = s.count ? i : -1; return; }
+  if (!s.lit) { lightStar(i); openMonth = s.count ? i : -1; return; }
   // 이미 켜진 별: 펼쳐져 있으면 오므리고 자막도 숨김, 아니면 펼치고 자막
   if (openMonth === i) {
     openMonth = -1;
@@ -213,19 +213,21 @@ function nearest(list, pos, x, y, maxD) {
   return best;
 }
 
-// ---------- 음악 (공개판과 같음: 유튜브면 플레이어 여닫기, mp3면 첫 터치에 재생) ----------
+// ---------- 음악: 유튜브면 플레이어 여닫기, mp3면 버튼으로 켜고 끄기 ----------
+// 편지판은 교무실에서 열 수도 있어서, 공개판처럼 첫 터치에 저절로 켜지지 않고 버튼을 눌러야만 소리가 난다
 let music = null;
 
 function setupMusic() {
   if (config.youtube) return setupYoutube();
   if (!config.music) return;
   music = new Audio(config.music);
-  music.loop = true;
-  music.volume = 0;
+  music.loop = true; // 끝나면 처음부터 다시
   const btn = document.getElementById('sound');
+  btn.hidden = false;
+  document.getElementById('credit').textContent = config.musicCredit || ''; // AI 곡은 AI로 만들었다고 밝혀야 함(아트리스트 라이선스)
   btn.addEventListener('click', () => {
-    music.muted = !music.muted;
-    btn.classList.toggle('off', music.muted);
+    if (music.paused) startMusic(); else music.pause();
+    btn.textContent = music.paused ? '♪ 음악과 함께' : '✕ 끄기';
   });
 }
 
@@ -245,9 +247,10 @@ function setupYoutube() {
   });
 }
 
+// 2초에 걸쳐 소리를 키운다(갑자기 크게 나오지 않게). 아이폰은 볼륨 조절을 막아 두어서 바로 제 크기로 나옴
 function startMusic() {
-  if (!music || !music.paused) return;
-  music.play().then(() => { document.getElementById('sound').hidden = false; }).catch(() => {});
+  music.volume = 0;
+  music.play().catch(() => {});
   const t0 = performance.now();
   const fade = () => {
     const k = Math.min(1, (performance.now() - t0) / 2000);

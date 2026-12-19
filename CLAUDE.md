@@ -42,6 +42,7 @@
 - 실제 글(2026-12-19): 응답 63개 → 52개. `python3 tools/letters_csv.py "Ref/응답.csv"`가 letters.json을 만든다. 뺄 글은 스크립트의 `EXCLUDE`(응답 번호). 학생 글은 고치지 않음(앞뒤 빈칸만). 원본 CSV는 `Ref/`에만, 커밋 금지.
 - 폼의 50자 제한이 안 걸려서 긴 글(최대 446자)이 있음 → 카드는 짧은 글은 4줄 크기, 긴 글은 화면 70%까지 늘고 카드 안 스크롤.
 - 캐시 번호는 `letters/index.html`의 `?v=`를 따로 올림.
+- 음악(2026-12-19): 공개판과 달리 mp3 `letters/music/starlit.mp3`(Artlist AI Starter 유료 구독으로 직접 생성, 라이선스 10조: 생성물 권리는 우리에게). '♪ 음악과 함께' 버튼을 눌러야만 켜짐(교무실 배려), 화면 맨 아래 `musicCredit` 'Artlist AI로 생성' 표기 필수(11조 x항). 결제 전 체험판으로 만든 곡(12-13)은 쓰지 않는다.
 
 ## 배포 (공개판)
 - 저장소 이름 예정: `gather-light` (공개, GitHub Pages) → `persian32.github.io/gather-light/`

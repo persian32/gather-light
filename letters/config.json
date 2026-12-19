@@ -3,7 +3,8 @@
   "to": "2학년 선생님들께",
   "legend": "작은 별 하나 = 이 달이 '가장 기억에 남는다'고 한 학생의 말",
   "title": "빛을 모으다",
-  "youtube": "1cDOr25SXAQ",
+  "music": "music/starlit.mp3",
+  "musicCredit": "음악: Artlist AI로 생성",
   "items": [
     { "month": "2월", "event": "반 배정 발표", "mood": "mid" },
     { "month": "3월", "event": "개학", "mood": "down" },

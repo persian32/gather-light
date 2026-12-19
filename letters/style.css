@@ -58,6 +58,9 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
+/* 음악 출처 한 줄: 버튼 바로 아래, 아주 작고 흐리게 */
+#credit { position: absolute; bottom: .6%; left: 0; right: 0; text-align: center; margin: 0;
+  font-size: max(10px, 1.8cqmin); opacity: .35; pointer-events: none; }
 
 #yt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 2%; width: 200px; height: 200px; display: none; }
 .yt-open #yt { display: block; }
