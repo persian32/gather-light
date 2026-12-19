@@ -146,7 +146,6 @@ function updateCounter() {
 // ---------- 입력 ----------
 function onPointer(e) {
   if (AUTO) return; // 자동 재생 중에는 손으로 못 켜게
-  startMusic();     // 첫 터치에서 음악 시작 (두 번째부터는 startMusic이 알아서 무시)
   const r = canvas.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
   // 가장 가까운 별을 찾아서, 손가락 크기(30px) 안이면 켠다. 별 점이 작아서 정확히 누르기 어렵기 때문
@@ -162,8 +161,8 @@ function onPointer(e) {
 }
 
 // ---------- 음악 ----------
-// 왜 첫 터치에 시작하나: 브라우저는 사람이 화면을 누르기 전에는 소리를 못 내게 막는다(갑자기 소리 나는 광고 방지).
-// 그래서 첫 별을 누르는 순간이 음악을 켤 수 있는 첫 기회다.
+// '♪ 음악과 함께'를 눌러야만 켜진다. 교실·교무실에서 열자마자 소리가 나면 곤란하기 때문
+// (브라우저도 사람이 누르기 전에는 소리를 막으므로, 버튼 누름이 곧 '사람의 터치'가 된다)
 let music = null;
 
 function setupMusic() {
@@ -175,9 +174,11 @@ function setupMusic() {
   music.loop = true;   // 별을 천천히 누르는 학생도 있으니 곡이 끝나면 처음부터 반복
   music.volume = 0;    // 0에서 시작해 startMusic에서 서서히 키운다
   const btn = document.getElementById('sound');
+  btn.hidden = false;  // 눌러야 음악이 시작되므로 처음부터 보여 준다
+  document.getElementById('credit').textContent = config.musicCredit || ''; // AI 곡은 AI로 만들었다고 밝혀야 함(아트리스트 라이선스)
   btn.addEventListener('click', () => {
-    music.muted = !music.muted;              // 교실에서 연 학생이 바로 끌 수 있게
-    btn.classList.toggle('off', music.muted); // CSS: 꺼지면 흐리게
+    if (music.paused) startMusic(); else music.pause();
+    btn.textContent = music.paused ? '♪ 음악과 함께' : '✕ 끄기'; // 버튼 글자로 지금 할 수 있는 일을 알려 준다
   });
 }
 

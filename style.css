@@ -66,6 +66,9 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 @keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
+/* AI 곡 표기(아트리스트 라이선스): 맨 아래 작고 흐리게 */
+#credit { position: absolute; bottom: .6%; left: 0; right: 0; text-align: center; margin: 0;
+  font-size: max(10px, 1.8cqmin); opacity: .35; pointer-events: none; }
 
 /* 유튜브 플레이어: 하단 가운데. 유튜브 규칙상 ① 화면에 보여야 하고 ② 최소 200×200px이어야 한다.
    200px보다 작으면 폰에서 ▶를 눌렀을 때 재생 대신 유튜브 앱으로 넘어간다(실제로 겪음). 영상은 정사각형 안에 가로로 들어간다 */
