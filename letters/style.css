@@ -22,7 +22,7 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 #caption { top: 76%; width: 100%; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
 #caption.show { opacity: 1; transform: none; }
 .event { font-weight: 500; font-size: 4.6cqmin; }
-.note { font-weight: 300; font-size: 3.6cqmin; opacity: 0.65; margin-top: 1.2cqmin; }
+.note { font-weight: 300; font-size: max(14px, 3.6cqmin); opacity: 0.8; /* 안내 문구도 읽혀야 해서 최소 14px */ margin-top: 1.2cqmin; }
 .ending #caption { opacity: 0; }
 
 #finale { top: 70%; width: 100%; text-align: center; opacity: 0; transition: opacity 1s; text-shadow: 0 0 12px #000; }
@@ -54,9 +54,9 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 
 /* ---------- 음악 (공개판과 같음) ---------- */
 #sound { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.06);
-  border: 1px solid rgba(246,236,220,.35); border-radius: 999px; color: #f6ecdc; font: inherit; font-size: max(13px, 2.6cqmin);
+  border: 1px solid rgba(246,236,220,.35); border-radius: 999px; color: #f6ecdc; font: inherit; font-size: max(15px, 2.6cqmin); /* 버튼을 눌러야만 음악이 나오니 잘 보여야 함 */
   padding: .5em 1.2em; cursor: pointer; white-space: nowrap; animation: breathe 2.8s ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
+@keyframes breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } } /* 숨쉬기는 남기되 어두워져 사라지는 순간은 없게 */
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
 /* 음악 출처 한 줄: 버튼 바로 아래, 아주 작고 흐리게 */

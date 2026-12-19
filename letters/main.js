@@ -142,11 +142,16 @@ function addSparks(i, count) {
 
 // 자막: 행사명만. 몇 명이 골랐는지는 숫자 대신 작은 별의 수로 보여 준다
 // (2027처럼 config에 note가 있는 별만 둘째 줄을 쓴다)
+const HINT = '작은 별을 누르면 글이 열려요';
+let cardEverOpened = false; // 글 카드를 한 번이라도 열었나 (방법을 알게 됐나)
+
 function showCaption(i) {
   const item = config.items[i];
   const el = document.getElementById('caption');
   el.querySelector('.event').textContent = `${item.month} · ${item.event}`;
-  el.querySelector('.note').textContent = item.note || '';
+  // 글이 있는 달인데 아직 카드를 한 번도 안 열어 봤으면 → 작은 별을 누르라는 안내 (한 번 열어 보면 더 안 나옴)
+  const hint = !cardEverOpened && stars[i].count ? HINT : '';
+  el.querySelector('.note').textContent = item.note || hint;
   el.classList.add('show');
   clearTimeout(captionTimer);
 }
@@ -159,6 +164,9 @@ function showCard(p) {
   p.read = true;
   cardNote = p;
   cardShownAt = performance.now(); // 실수 방지(nextCard)용: 카드가 뜬 시각
+  cardEverOpened = true;
+  const note = document.querySelector('#caption .note');
+  if (note.textContent === HINT) note.textContent = ''; // 방법을 알았으니 안내는 지움
   const card = document.getElementById('card');
   card.querySelector('.month').textContent = config.items[p.star].month;
   card.querySelector('.text').textContent = p.text; // textContent: 글에 < > 같은 기호가 있어도 그대로 글자로 보임(안전)
