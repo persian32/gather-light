@@ -86,6 +86,7 @@ async function start() {
 
   window.addEventListener('resize', resize);
   canvas.addEventListener('pointerdown', onPointer);
+  document.getElementById('card').addEventListener('click', () => { if (cardNote) nextCard(); });
   requestAnimationFrame(draw);
 }
 
@@ -161,7 +162,23 @@ function showCard(p) {
   card.querySelector('.month').textContent = config.items[p.star].month;
   card.querySelector('.text').textContent = p.text; // textContent: 글에 < > 같은 기호가 있어도 그대로 글자로 보임(안전)
   card.scrollTop = 0; // 앞 글을 스크롤해 내려간 상태로 다음 글이 열리지 않게 맨 위로
+  // 카드 아래 안내: 그 달에서 몇 개 읽었는지, 누르면 무엇이 되는지
+  const month = notes.filter(n => n.star === p.star);
+  const read = month.filter(n => n.read).length;
+  card.querySelector('.hint').textContent = read < month.length
+    ? `눌러서 다음 글 · ${read}/${month.length}`
+    : `마지막 글 · 누르면 닫힘`;
   document.body.classList.add('card-open'); // CSS: 카드 나타남 + 배경 어둡게
+}
+
+// 카드를 톡 누르면 → 같은 달의 다음 안 읽은 글 (고리 순서대로, 끝에 가면 앞에서 다시 찾음). 없으면 닫기.
+// 손가락으로 끌어 스크롤한 뒤에는 브라우저가 click을 보내지 않으므로, 스크롤과 누름이 저절로 구분된다
+function nextCard() {
+  const month = notes.filter(n => n.star === cardNote.star);
+  const i = month.indexOf(cardNote);
+  const rest = month.slice(i + 1).concat(month.slice(0, i)); // 지금 글 다음부터 한 바퀴
+  const next = rest.find(n => !n.read);
+  if (next) showCard(next); else closeCard();
 }
 
 function closeCard() {
@@ -173,7 +190,7 @@ function closeCard() {
 // 누른 곳에 따라 차례로 판단한다: ① 펼친 달의 작은 별 → 카드 ② 카드가 떠 있으면 닫기
 // ③ 달 별 → 켜기/펼치기 ④ 빈 곳 → 펼친 고리 오므리기
 // 글자 층은 터치를 통과시키고 판단은 여기서 한다. 단, 열린 카드는 스크롤을 위해 터치를 직접 받으므로
-// 카드 위를 누른 건 여기까지 오지 않는다(카드 밖 = 빈 곳을 눌러야 닫힘)
+// 카드 위를 누른 건 여기까지 오지 않고 nextCard가 받는다(카드 밖 = 빈 곳을 눌러야 닫힘)
 function onPointer(e) {
   if (endingAt !== null) return; // 엔딩이 시작되면 입력 받지 않음
   const r = canvas.getBoundingClientRect();
