@@ -36,8 +36,9 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 #finale { top: 70%; width: 100%; text-align: center; opacity: 0; transition: opacity 1s; text-shadow: 0 0 12px #000; }
 .finale #finale { opacity: 1; }
 .auto #finale { top: 60%; }
-.msg { white-space: pre-line; font-weight: 300; font-size: 4cqmin; line-height: 1.8; }
-.from { font-weight: 300; font-size: 3cqmin; opacity: 0; margin-top: 3cqmin; transition: opacity 1.5s; }
+.auto .msg { font-size: 4cqmin; } .auto .from { font-size: 3cqmin; } /* 전광판·쇼츠 영상은 멀리서 보니 예전 크기 그대로 */
+.msg { white-space: pre-line; font-weight: 300; font-size: max(14px, 2.8cqmin); line-height: 1.8; } /* 위쪽 받는 사람 줄과 같은 크기·굵기 → 화면 글자가 한 가족처럼 */
+.from { font-weight: 300; font-size: max(13px, 2.5cqmin); opacity: 0; margin-top: 3cqmin; transition: opacity 1.5s; }
 .typed .from { opacity: 0.5; } /* 타이핑이 끝나면 보내는 사람 이름 */
 
 /* 코드 흐름: 아래 25%, 위쪽은 서서히 투명해지게(mask) */
@@ -84,7 +85,7 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 /* 가로 화면: 메시지가 길어서 70%면 하단 버튼과 겹침 → 2027 글씨 아래(56%)로 항상 올림.
    플레이어는 옆 공간이 넉넉한 오른쪽 아래 구석으로 → 가운데 메시지와 겹치지 않음 */
 @media (orientation: landscape) {
-  #finale { top: 56%; }
+  #finale { top: 66%; } /* 가로 화면: 2027 글씨와 음악 버튼 사이 가운데쯤에 오도록 */
   #yt { left: auto; right: 3%; transform: none; }
   .yt-open #sound { left: auto; right: calc(3% + 208px); transform: none; }
 }
