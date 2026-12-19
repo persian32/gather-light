@@ -170,6 +170,7 @@ function showCard(p) {
   const card = document.getElementById('card');
   card.querySelector('.month').textContent = config.items[p.star].month;
   card.querySelector('.text').textContent = p.text; // textContent: 글에 < > 같은 기호가 있어도 그대로 글자로 보임(안전)
+  card.classList.toggle('long', p.text.length > 60); // 60자 넘는 글(폰에서 3줄 이상)은 읽기 편한 본문 모양으로(style.css)
   card.scrollTop = 0; // 앞 글을 스크롤해 내려간 상태로 다음 글이 열리지 않게 맨 위로
   // 카드 아래 안내: 그 달에서 몇 개 읽었는지, 누르면 무엇이 되는지
   const month = notes.filter(n => n.star === p.star);
