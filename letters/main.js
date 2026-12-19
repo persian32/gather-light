@@ -547,10 +547,11 @@ function drawLine(now, e) {
 }
 
 function drawStars(now, e) {
-  const fs = Math.max(10, Math.min(W, H) * 0.028);
+  // 달 라벨: 누를 곳을 알려 주는 글자라 잘 읽혀야 한다(돋보기 없이). 폰 최소 14px, PC 최대 22px
+  const fs = Math.min(22, Math.max(14, Math.min(W, H) * 0.036));
   const n = stars.length;
   const door = doorOpen();
-  ctx.font = `300 ${fs}px Paperlogy, sans-serif`;
+  ctx.font = `500 ${fs}px Paperlogy, sans-serif`; // 300(얇은 글씨)은 어두운 배경에서 흐려 보여 500으로
   ctx.textAlign = 'center';
   stars.forEach((s, i) => {
     const on = s.lit ? ease(clamp((now - s.litAt) / 600)) : 0;
@@ -582,7 +583,7 @@ function drawStars(now, e) {
     ctx.fillStyle = `rgba(${CORE},${dim * Math.min(1, 0.4 + tw * 0.15 + on * 0.45 + pulse * 0.3)})`;
     ctx.beginPath(); ctx.arc(s.x, s.y, r + burst * 6, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = `rgba(240,226,205,${dim * (0.4 + on * 0.35) * (1 - gathered)})`; // 달 라벨
+    ctx.fillStyle = `rgba(240,226,205,${dim * (0.75 + on * 0.2) * (1 - gathered)})`; // 달 라벨: 꺼진 별 75%, 켜지면 95%
     ctx.fillText(config.items[i].month, s.x, s.y + r + fs * 1.6);
   });
 }

@@ -14,10 +14,11 @@ header, #caption, #finale, #dim, #card { position: absolute; pointer-events: non
 
 header { top: 5%; width: 100%; text-align: center; }
 h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
-#fromto { font-weight: 300; font-size: 2.8cqmin; opacity: 0.55; margin-top: 2.2cqmin; }
+/* 위쪽 글자는 폰에서도 최소 13~14px (읽는 분들 중 작은 글씨가 불편한 분이 있을 수 있어서) */
+#fromto { font-weight: 300; font-size: max(14px, 2.8cqmin); opacity: 0.75; margin-top: 2.2cqmin; }
 /* 범례: 받는 사람 바로 아래에 더 작고 흐리게 → 눈에 띄되 제목을 이기지 않게 */
-#legend { font-weight: 300; font-size: max(11px, 2.5cqmin); opacity: 0.45; margin-top: 1.4cqmin; }
-#counter { font-weight: 300; font-size: 3cqmin; opacity: 0.8; margin-top: 3.5cqmin; letter-spacing: 0.05em; }
+#legend { font-weight: 300; font-size: max(13px, 2.5cqmin); opacity: 0.65; margin-top: 1.4cqmin; }
+#counter { font-weight: 300; font-size: max(13px, 3cqmin); opacity: 0.8; margin-top: 3.5cqmin; letter-spacing: 0.05em; }
 
 #caption { top: 76%; width: 100%; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
 #caption.show { opacity: 1; transform: none; }
