@@ -213,7 +213,7 @@ function onPointer(e) {
   if (i === stars.length - 1 && !doorOpen()) return; // 2027 문은 아직 잠김
 
   // 글이 없는 달(빈 달, 2027)은 펼칠 고리가 없으니 펼치지 않는다 → 다른 달이 괜히 흐려지지 않게
-  if (!s.lit) { lightStar(i); openMonth = s.count ? i : -1; return; }
+  if (!s.lit) { lightStar(i); openMonth = s.count ? i : -1; openFirstSoon(i); return; }
   // 이미 켜진 별: 펼쳐져 있으면 오므리고 자막도 숨김, 아니면 펼치고 자막
   if (openMonth === i) {
     openMonth = -1;
@@ -221,7 +221,19 @@ function onPointer(e) {
   } else {
     openMonth = s.count ? i : -1;
     showCaption(i);
+    openFirstSoon(i);
   }
+}
+
+// 달을 누르면: 고리가 펼쳐지는 걸 먼저 보여 주고(글이 몇 통인지 눈으로) 0.6초 뒤 그 달의 안 읽은 첫 글을 카드로.
+// 작은 별을 따로 눌러야 한다는 걸 몰라도 바로 읽을 수 있게. 다 읽은 달은 띄우지 않음(작은 별을 골라 다시 읽기)
+function openFirstSoon(i) {
+  setTimeout(() => {
+    // 기다리는 동안 다른 달·빈 곳·작은 별을 눌렀거나 엔딩이 시작됐으면 띄우지 않는다
+    if (openMonth !== i || cardNote || endingAt !== null) return;
+    const first = notes.find(n => n.star === i && !n.read);
+    if (first) showCard(first);
+  }, 600);
 }
 
 // list에서 (x, y)에 가장 가까운 것을 찾되, maxD(px)보다 멀면 null. pos = 항목의 좌표를 구하는 함수
