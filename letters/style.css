@@ -27,8 +27,8 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 
 #finale { top: 70%; width: 100%; text-align: center; opacity: 0; transition: opacity 1s; text-shadow: 0 0 12px #000; }
 .finale #finale { opacity: 1; }
-.msg { white-space: pre-line; font-weight: 300; font-size: 4cqmin; line-height: 1.8; }
-.from { font-weight: 300; font-size: 3cqmin; opacity: 0; margin-top: 3cqmin; transition: opacity 1.5s; }
+.msg { white-space: pre-line; font-weight: 300; font-size: max(14px, 2.8cqmin); line-height: 1.8; } /* 위쪽 '2학년 선생님들께'와 같은 크기·굵기 → 화면 글자가 한 가족처럼 보이게 */
+.from { font-weight: 300; font-size: max(13px, 2.5cqmin); opacity: 0; margin-top: 3cqmin; transition: opacity 1.5s; } /* 위쪽 안내 문구와 같은 크기 */
 .typed .from { opacity: 0.5; }
 
 /* ---------- 글 카드 ---------- */
@@ -74,7 +74,7 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 .yt-open #caption { top: 64%; }
 .yt-open #finale { top: 56%; }
 @media (orientation: landscape) {
-  #finale { top: 56%; }
+  #finale { top: 66%; } /* 가로 화면: 2027 글씨와 음악 버튼 사이 가운데쯤에 오도록 */
   #yt { left: auto; right: 3%; transform: none; }
   .yt-open #sound { left: auto; right: calc(3% + 208px); transform: none; }
 }
