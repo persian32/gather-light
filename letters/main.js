@@ -83,7 +83,6 @@ async function start() {
   makeDots();
   setupMusic();
   resize();
-  updateCounter();
 
   window.addEventListener('resize', resize);
   canvas.addEventListener('pointerdown', onPointer);
@@ -118,7 +117,6 @@ function lightStar(i) {
 
   addSparks(i, 50);
   showCaption(i);
-  updateCounter();
 
   // 12개(= 마지막으로 2027 문까지) 다 켜지면 2.6초 뒤 엔딩
   if (stars.every(st => st.lit)) {
@@ -152,12 +150,6 @@ function showCaption(i) {
   clearTimeout(captionTimer);
 }
 
-function updateCounter() {
-  const lit = stars.filter(s => s.lit).length;
-  const read = notes.filter(p => p.read).length;
-  document.getElementById('counter').textContent = `모은 빛 ${lit}/${stars.length} · 읽은 글 ${read}/${notes.length}`;
-}
-
 // 2027 문이 열렸나 = 앞의 11개 달이 다 켜졌나
 function doorOpen() { return stars.slice(0, -1).every(s => s.lit); }
 
@@ -170,7 +162,6 @@ function showCard(p) {
   card.querySelector('.text').textContent = p.text; // textContent: 글에 < > 같은 기호가 있어도 그대로 글자로 보임(안전)
   card.scrollTop = 0; // 앞 글을 스크롤해 내려간 상태로 다음 글이 열리지 않게 맨 위로
   document.body.classList.add('card-open'); // CSS: 카드 나타남 + 배경 어둡게
-  updateCounter();
 }
 
 function closeCard() {
