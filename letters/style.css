@@ -47,18 +47,18 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
    center는 글이 카드보다 길 때 위쪽이 잘려 스크롤로도 못 보는데, auto 여백은 공간이 없으면 0이 되어 안 잘림 */
 #card .month { margin-top: auto; }
 #card .text { margin-bottom: auto; }
-/* 긴 글: 가운데 정렬은 줄마다 시작점이 달라 눈이 헤매므로 왼쪽 정렬, 한 단계 굵게, 줄 간격 넓게 */
-#card.long .text { text-align: left; font-weight: 400; line-height: 1.9; }
+/* 긴 글: 가운데 정렬은 줄마다 시작점이 달라 눈이 헤매므로 왼쪽 정렬, 줄 간격 넓게 (굵기는 짧은 글과 같게 통일) */
+#card.long .text { text-align: left; line-height: 1.9; }
 #card .hint { font-size: .7em; opacity: .4; margin: 0; letter-spacing: .05em; } /* 누르면 다음 글이라는 안내 */
 #card .month { font-size: .8em; color: #ffc36b; letter-spacing: .1em; }
 /* keep-all: 한국어를 어절(띄어쓰기) 단위로 줄바꿈 → 단어 중간에서 끊기지 않음 */
-#card .text { font-weight: 300; line-height: 1.7; word-break: keep-all; white-space: pre-line; } /* pre-line: 학생이 쓴 줄바꿈 그대로 */
+#card .text { font-weight: 400; line-height: 1.7; word-break: keep-all; white-space: pre-line; } /* pre-line: 학생이 쓴 줄바꿈 그대로 */
 
 /* ---------- 음악 (공개판과 같음) ---------- */
 #sound { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.06);
   border: 1px solid rgba(246,236,220,.35); border-radius: 999px; color: #f6ecdc; font: inherit; font-size: max(15px, 2.6cqmin); /* 버튼을 눌러야만 음악이 나오니 잘 보여야 함 */
   padding: .5em 1.2em; cursor: pointer; white-space: nowrap; animation: breathe 2.8s ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } } /* 숨쉬기는 남기되 어두워져 사라지는 순간은 없게 */
+@keyframes breathe { 0%, 100% { opacity: .4; } 50% { opacity: 1; } } /* 깜박임이 분명해야 '누를 수 있는 것'으로 눈에 띔 */
 #sound.off { opacity: 0.2; text-decoration: line-through; }
 #sound[hidden] { display: none; }
 /* 음악 출처 한 줄: 버튼 바로 아래, 아주 작고 흐리게 */
