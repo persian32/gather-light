@@ -569,8 +569,8 @@ function drawLine(now, e) {
 }
 
 function drawStars(now, e) {
-  // 달 라벨: 누를 곳을 알려 주는 글자라 잘 읽혀야 한다(돋보기 없이). 폰 최소 14px, PC 최대 22px
-  const fs = Math.min(22, Math.max(14, Math.min(W, H) * 0.036));
+  // 달 라벨: 누를 곳을 알려 주는 글자라 잘 읽혀야 한다(돋보기 없이). 폰 최소 14px
+  const fs = Math.max(14, Math.min(W, H) * 0.036); // 상한 없이 화면에 비례 (큰 화면에서도 별 간격과 함께 커지게)
   const n = stars.length;
   const door = doorOpen();
   ctx.font = `500 ${fs}px Paperlogy, sans-serif`; // 300(얇은 글씨)은 어두운 배경에서 흐려 보여 500으로

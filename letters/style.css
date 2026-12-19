@@ -37,7 +37,8 @@ h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
 .card-open #dim { opacity: 1; }
 /* 폭 = 무대의 80%(PC는 최대 360px). 높이: 짧은 글(대부분)은 4줄 크기로 같고(min-height),
    실제 응답엔 50자 넘는 글이 있어서(최대 446자) 긴 글만 늘어나다가 무대 높이 70%에서 멈추고 카드 안에서 스크롤 */
-#card { left: 50%; top: 50%; width: min(80%, 360px); min-height: 11.5em; max-height: 70%; overflow-y: auto; font-size: clamp(15px, 4.2cqmin, 18px); /* 폭이 360px에서 멈추니 글자도 18px에서 멈춰야 4줄 안에 들어감 */
+#card { left: 50%; top: 50%; width: min(80%, max(300px, 60cqmin)); min-height: 11.5em; max-height: 70%; overflow-y: auto; font-size: max(15px, 2.6cqmin);
+  /* 폰·태블릿·PC 어디서나 화면 짧은 쪽에 비례해 커짐(상한 없음). 폭과 글자가 같은 기준이라 한 줄 글자 수(약 20~23자)가 비슷하게 유지됨. 최소값은 폰에서 너무 작아지지 않게 */
   padding: 1.3em 1.4em; border-radius: 14px; text-align: center;
   background: rgba(24, 18, 10, .92); border: 1px solid rgba(255, 200, 120, .35); box-shadow: 0 0 30px rgba(255, 190, 100, .15);
   display: flex; flex-direction: column; gap: .8em;
