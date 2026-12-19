@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 검색엔진(구글 등)에 이 페이지를 올리지 말라는 표시. 주소를 아는 사람은 여전히 열 수 있다 -->
+  <meta name="robots" content="noindex">
+  <title>빛을 모으다 · 2학년 선생님들께</title>
+  <!-- ?v=1: 고쳐서 다시 올릴 때마다 숫자를 올린다 (공개판과 따로 센다) -->
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <div id="stage">
+    <!-- 밤하늘·별·선·작은 별(학생 글)은 전부 이 canvas 한 장에 그린다 -->
+    <canvas id="sky"></canvas>
+
+    <header>
+      <h1 id="title"></h1>
+      <p id="fromto"></p>
+      <p id="counter"></p>
+    </header>
+
+    <button id="sound" hidden aria-label="음악 켜기/끄기">♪ 음악과 함께</button>
+    <div id="yt"></div>
+
+    <div id="caption">
+      <p class="event"></p>
+      <p class="note"></p>
+    </div>
+
+    <div id="finale">
+      <p class="msg"></p>
+      <p class="from"></p>
+    </div>
+
+    <!-- 글 카드: 뜨면 #dim이 배경을 살짝 어둡게 한다. 누르는 건 전부 canvas가 받아서 main.js가 판단 -->
+    <div id="dim"></div>
+    <div id="card">
+      <p class="month"></p>
+      <p class="text"></p>
+    </div>
+  </div>
+
+  <script src="main.js?v=1"></script>
+</body>
+</html>

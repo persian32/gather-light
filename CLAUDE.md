@@ -35,6 +35,12 @@
 - 2단계(예정): 뒷모습 실루엣, 사진 점묘화 → `index.html`의 `#silhouette-slot` 자리.
 - 학급 버전 아이디어: 학생이 답변을 쓸수록 빛이 풍성해지게 → 답변 하나마다 `addSparks(별번호, 개수)`를 부르면 된다.
 
+## 편지판 (학생 → 2학년 선생님들, `letters/`, 2026-12-19~)
+- 공개판 엔진을 `letters/`에 **복사**해서 고친 것. 공개판 파일(`index.html`·`main.js`·`style.css`·`config.json`)은 건드리지 않는다 → 고친 뒤 `git diff --stat -- index.html main.js style.css config.json`이 비어 있어야 함.
+- `letters/config.json` = 문구, `letters/letters.json` = 학생 글(`{"10월": [글, ...]}`). 작은 별 하나 = 글 하나, 달 별 주위에 처음부터 무리로 보임. 금색(공개판은 하늘색).
+- 2027 별 = 문: 11개 달을 다 켜야 열림. 엔딩 메시지의 `{n}`·`{top}`은 코드가 데이터로 채움.
+- 1단계는 가짜 데이터(10월 40개, 4·8월 빈 달). 실제 CSV는 `Ref/`에만, 원본·검토표 커밋 금지. 캐시 번호는 `letters/index.html`의 `?v=`를 따로 올림.
+
 ## 배포 (공개판)
 - 저장소 이름 예정: `gather-light` (공개, GitHub Pages) → `persian32.github.io/gather-light/`
 - 캐시: `style.css`·`main.js`를 고쳐서 다시 올릴 때 `index.html`의 `?v=` 숫자를 올린다. `config.json`은 no-cache로 읽어서 따로 할 일 없음.

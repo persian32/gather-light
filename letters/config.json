@@ -1,0 +1,21 @@
+{
+  "from": "2학년들이",
+  "to": "2학년 선생님들께",
+  "title": "빛을 모으다",
+  "youtube": "1cDOr25SXAQ",
+  "items": [
+    { "month": "2월", "event": "반 배정 발표", "mood": "mid" },
+    { "month": "3월", "event": "개학", "mood": "down" },
+    { "month": "4월", "event": "중간고사", "mood": "down" },
+    { "month": "5월", "event": "스승의 날", "mood": "up" },
+    { "month": "6월", "event": "수학여행", "mood": "up" },
+    { "month": "7월", "event": "기말고사", "mood": "down" },
+    { "month": "8월", "event": "방학", "mood": "up" },
+    { "month": "9월", "event": "모의고사, 추석", "mood": "mid" },
+    { "month": "10월", "event": "축제", "mood": "up" },
+    { "month": "11월", "event": "수능 응원", "mood": "mid" },
+    { "month": "12월", "event": "기말고사, 크리스마스", "mood": "up" },
+    { "month": "2027", "event": "고3", "mood": "mid", "note": "여기서부터 2027" }
+  ],
+  "finalMessage": "2026년, {n}개의 말.\n가장 많이 떠올린 달은 {top}."
+}

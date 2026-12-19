@@ -1,0 +1,67 @@
+/* 편지판 스타일: 공개판(../style.css)을 복사해 자동 재생·코드 화면·2→3 부분을 빼고, 글 카드와 금색을 더했다 */
+/* 글꼴은 공개판 폴더의 것을 같이 쓴다 (../font) */
+@font-face { font-family: Paperlogy; font-weight: 300; src: url('../font/Paperlogy-1.000/Paperlogy-3Light.ttf'); }
+@font-face { font-family: Paperlogy; font-weight: 500; src: url('../font/Paperlogy-1.000/Paperlogy-5Medium.ttf'); }
+
+* { margin: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #000; color: #f6ecdc; font-family: Paperlogy, sans-serif; overflow: hidden; }
+
+#stage { position: relative; width: 100vw; height: 100dvh; overflow: hidden; container-type: size; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+
+/* 글자 층·카드는 터치를 통과시킨다 → 누르는 건 전부 canvas가 받아 main.js가 판단 */
+header, #caption, #finale, #dim, #card { position: absolute; pointer-events: none; }
+
+header { top: 5%; width: 100%; text-align: center; }
+h1 { font-weight: 500; font-size: 5cqmin; letter-spacing: 0.08em; }
+#fromto { font-weight: 300; font-size: 2.8cqmin; opacity: 0.55; margin-top: 2.2cqmin; }
+#counter { font-weight: 300; font-size: 3cqmin; opacity: 0.8; margin-top: 3.5cqmin; letter-spacing: 0.05em; }
+
+#caption { top: 76%; width: 100%; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
+#caption.show { opacity: 1; transform: none; }
+.event { font-weight: 500; font-size: 4.6cqmin; }
+.note { font-weight: 300; font-size: 3.6cqmin; opacity: 0.65; margin-top: 1.2cqmin; }
+.ending #caption { opacity: 0; }
+
+#finale { top: 70%; width: 100%; text-align: center; opacity: 0; transition: opacity 1s; text-shadow: 0 0 12px #000; }
+.finale #finale { opacity: 1; }
+.msg { white-space: pre-line; font-weight: 300; font-size: 4cqmin; line-height: 1.8; }
+.from { font-weight: 300; font-size: 3cqmin; opacity: 0; margin-top: 3cqmin; transition: opacity 1.5s; }
+.typed .from { opacity: 0.5; }
+
+/* ---------- 글 카드 ---------- */
+/* 카드가 뜨면 배경을 살짝 어둡게 (하늘이 보이는 정도로만) */
+#dim { inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; transition: opacity .3s; }
+.card-open #dim { opacity: 1; }
+/* 크기 고정: 폭 = 무대의 80%(PC는 최대 360px), 높이 = 글 4줄이 들어가는 만큼.
+   글 길이와 상관없이 같은 크기라서 카드를 넘길 때 화면이 들썩이지 않는다 */
+#card { left: 50%; top: 50%; width: min(80%, 360px); height: 11.5em; font-size: clamp(15px, 4.2cqmin, 18px); /* 폭이 360px에서 멈추니 글자도 18px에서 멈춰야 4줄 안에 들어감 */
+  padding: 1.3em 1.4em; border-radius: 14px; text-align: center;
+  background: rgba(24, 18, 10, .92); border: 1px solid rgba(255, 200, 120, .35); box-shadow: 0 0 30px rgba(255, 190, 100, .15);
+  display: flex; flex-direction: column; justify-content: center; gap: .8em;
+  opacity: 0; transform: translate(-50%, -50%) scale(.96); transition: opacity .25s, transform .25s; }
+.card-open #card { opacity: 1; transform: translate(-50%, -50%); }
+#card .month { font-size: .8em; color: #ffc36b; letter-spacing: .1em; }
+/* keep-all: 한국어를 어절(띄어쓰기) 단위로 줄바꿈 → 단어 중간에서 끊기지 않음 */
+#card .text { font-weight: 300; line-height: 1.7; word-break: keep-all; }
+
+/* ---------- 음악 (공개판과 같음) ---------- */
+#sound { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.06);
+  border: 1px solid rgba(246,236,220,.35); border-radius: 999px; color: #f6ecdc; font: inherit; font-size: max(13px, 2.6cqmin);
+  padding: .5em 1.2em; cursor: pointer; white-space: nowrap; animation: breathe 2.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: .45; } 50% { opacity: .95; } }
+#sound.off { opacity: 0.2; text-decoration: line-through; }
+#sound[hidden] { display: none; }
+
+#yt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 2%; width: 200px; height: 200px; display: none; }
+.yt-open #yt { display: block; }
+#yt iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; }
+.yt-open #sound { bottom: calc(2% + 85px); left: calc(50% - 108px); transform: translateX(-100%);
+  animation: none; opacity: .7; font-size: max(11px, 2cqmin); padding: .3em .9em; }
+.yt-open #caption { top: 64%; }
+.yt-open #finale { top: 56%; }
+@media (orientation: landscape) {
+  #finale { top: 56%; }
+  #yt { left: auto; right: 3%; transform: none; }
+  .yt-open #sound { left: auto; right: calc(3% + 208px); transform: none; }
+}
