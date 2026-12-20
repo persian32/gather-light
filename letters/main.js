@@ -207,7 +207,11 @@ function onPointer(e) {
   if (note) return showCard(note); // 카드가 떠 있어도 다른 작은 별을 누르면 그 글로 바뀜
   if (cardNote) return closeCard();
 
-  const s = nearest(stars, st => st, x, y, 30); // 별 점이 작아서 손가락 크기(30px) 안이면 누른 것으로
+  // 별 점이 작아서 손가락 크기(30px) 안이면 누른 것으로.
+  // 달 이름 글자를 눌러도 같은 별로 친다: 큰 화면(PC)에선 글자가 별에서 30px보다 멀어 글자만 누르면 아무 일도 없었음
+  const fs = Math.max(14, Math.min(W, H) * 0.036); // 그리기(draw)의 달 이름 글자 크기와 같은 식
+  const s = nearest(stars, st => st, x, y, 30)
+         || nearest(stars, st => ({ x: st.x, y: st.y + fs * 1.2 }), x, y, Math.max(30, fs)); // 글자 한가운데쯤
   if (!s) { openMonth = -1; return; }           // 빈 곳: 펼친 고리를 오므림
   const i = stars.indexOf(s);
   if (i === stars.length - 1 && !doorOpen()) return; // 2027 문은 아직 잠김
