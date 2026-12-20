@@ -149,9 +149,12 @@ function onPointer(e) {
   const r = canvas.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
   // 가장 가까운 별을 찾아서, 손가락 크기(30px) 안이면 켠다. 별 점이 작아서 정확히 누르기 어렵기 때문
+  // 달 이름 글자를 눌러도 같은 별로 친다: 큰 화면(PC)에선 글자가 별에서 30px보다 멀어 글자만 누르면 아무 일도 없었음
+  const fs = Math.max(10, Math.min(W, H) * 0.028); // drawStars의 달 이름 글자 크기와 같은 식
   let best = -1, bestDist = 30;
   stars.forEach((s, i) => {
-    const d = Math.hypot(s.x - x, s.y - y);
+    const d = Math.min(Math.hypot(s.x - x, s.y - y),
+                       Math.hypot(s.x - x, s.y + fs * 1.2 - y) * 30 / Math.max(30, fs)); // 글자 한가운데쯤(큰 글자는 범위도 넓게)
     if (d < bestDist) { best = i; bestDist = d; }
   });
   if (best < 0) return;
